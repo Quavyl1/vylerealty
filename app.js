@@ -22,6 +22,8 @@ const SELLER_DRAFT_FALLBACK_KEY = 'vylerealty.sellerDraft.v1';
 const SELLER_PHOTO_LIMIT = 8;
 const SELLER_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const DEFAULT_LOCATION = 'Nairobi';
+const SQUARE_FEET_PER_SQUARE_METRE = 10.763910416709722;
+const DEFAULT_AREA_CONVERTER_NOTE = 'Enter either value to convert. 1 m² ≈ 10.76 ft².';
 const screenIds = ['home', 'results', 'detail', 'seller', 'insights', 'article'];
 const insightArticles = [
   {
@@ -176,6 +178,32 @@ function formatPrice(property) {
 
 function formatKes(value) {
   return `KES ${new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 }).format(value)}`;
+}
+
+function formatAreaNumber(value) {
+  return new Intl.NumberFormat('en-KE', { maximumFractionDigits: 2 }).format(Number(value.toFixed(2)));
+}
+
+function updateAreaConverter(sourceId, targetId, multiplier, sourceUnit, targetUnit) {
+  const source = $(`#${sourceId}`);
+  const target = $(`#${targetId}`);
+  const note = $('#area-converter-note');
+  if (!source || !target) return;
+  const rawValue = source.value.trim();
+  if (!rawValue) {
+    target.value = '';
+    if (note) note.textContent = DEFAULT_AREA_CONVERTER_NOTE;
+    return;
+  }
+  const value = Number(rawValue);
+  const converted = value * multiplier;
+  if (!Number.isFinite(value) || value < 0 || !Number.isFinite(converted)) {
+    target.value = '';
+    if (note) note.textContent = 'Enter a valid, non-negative area.';
+    return;
+  }
+  target.value = String(Number(converted.toFixed(2)));
+  if (note) note.textContent = `${formatAreaNumber(value)} ${sourceUnit} = ${formatAreaNumber(converted)} ${targetUnit}`;
 }
 
 function formatPriceBounds() {
@@ -1558,6 +1586,8 @@ $('#insights-search')?.addEventListener('input', event => {
   state.insightQuery = event.target.value;
   renderInsights();
 });
+$('#area-sqft')?.addEventListener('input', () => updateAreaConverter('area-sqft', 'area-sqm', 1 / SQUARE_FEET_PER_SQUARE_METRE, 'ft²', 'm²'));
+$('#area-sqm')?.addEventListener('input', () => updateAreaConverter('area-sqm', 'area-sqft', SQUARE_FEET_PER_SQUARE_METRE, 'm²', 'ft²'));
 
 $('#home-search').addEventListener('submit', event => {
   event.preventDefault();

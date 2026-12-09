@@ -76,7 +76,7 @@ The first database migration is staged in `supabase/migrations/`. It defines sel
 ## Prototype scope
 
 - **Home:** full-bleed, subtle looping hero video, neighbourhood discovery and a focused search.
-- **Results:** buy/rent search with price, type, neighbourhood, bedrooms, bathrooms, floor area, readiness and sorting filters; active filters can be removed individually.
+- **Results:** buy/rent search with price, type, neighbourhood, bedrooms, bathrooms, floor area, readiness and sorting filters; includes a live sq ft/m² converter beside the floor-area filter.
 - **Shareable discovery:** search criteria and property details are encoded in the URL so a link can reopen the same sample view.
 - **Insights:** a searchable journal of area guides, buying advice and rental guidance, with article pages, related reads and shareable article URLs.
 - **Saved homes:** favourites persist in this browser and stay in sync across open tabs; the header links to them beside the listing CTA with a heart icon, count badge and reduced-motion-aware heartbeat when a home is saved. No account or cross-device sync is connected.
