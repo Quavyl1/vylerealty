@@ -213,7 +213,19 @@ function syncSavedNavigation() {
     counter.textContent = String(count);
     counter.hidden = count === 0;
   }
-  if (button) button.setAttribute('aria-label', `Saved homes, ${count}`);
+  if (button) {
+    button.setAttribute('aria-label', `Saved homes, ${count}`);
+    button.classList.toggle('has-saved-homes', count > 0);
+  }
+}
+
+function pulseSavedIcon() {
+  const button = $('#saved-nav');
+  const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  if (!button || motionPreference?.matches) return;
+  button.classList.remove('is-heartbeating');
+  void button.offsetWidth;
+  button.classList.add('is-heartbeating');
 }
 
 function persistSaved() {
@@ -1444,8 +1456,12 @@ readUrlState();
 window.addEventListener('popstate', readUrlState);
 window.addEventListener('storage', event => {
   if (event.key !== SAVED_STORAGE_KEY && event.key !== null) return;
-  state.saved = event.key === null ? new Set() : savedIdsFromStorage(event.newValue);
+  const previousSaved = state.saved;
+  const nextSaved = event.key === null ? new Set() : savedIdsFromStorage(event.newValue);
+  const addedHome = [...nextSaved].some(id => !previousSaved.has(id));
+  state.saved = nextSaved;
   syncSavedButtons();
+  if (addedHome) pulseSavedIcon();
 });
 
 document.addEventListener('click', event => {
@@ -1473,10 +1489,12 @@ document.addEventListener('click', event => {
     event.preventDefault();
     const id = save.dataset.save;
     if (!properties.some(property => property.id === id)) return;
-    if (state.saved.has(id)) state.saved.delete(id); else state.saved.add(id);
+    const addingHome = !state.saved.has(id);
+    if (addingHome) state.saved.add(id); else state.saved.delete(id);
     persistSaved();
     syncSavedButtons();
-    toast(state.saved.has(id) ? 'Saved on this device.' : 'Removed from saved homes.');
+    if (addingHome) pulseSavedIcon();
+    toast(addingHome ? 'Saved on this device.' : 'Removed from saved homes.');
     return;
   }
 
