@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vylerealty sample properties",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "purpose",
+      "type",
+      "availability",
+      "status",
+      "location",
+      "county",
+      "listedAt",
+      "tagline",
+      "title",
+      "price",
+      "priceValue",
+      "suffix",
+      "beds",
+      "baths",
+      "size",
+      "areaSqm",
+      "image",
+      "alt",
+      "seller",
+      "description",
+      "highlights"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "purpose": {
+        "type": "string",
+        "enum": [
+          "sale",
+          "rent"
+        ]
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "Apartment",
+          "House",
+          "Development"
+        ]
+      },
+      "availability": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "offplan"
+        ]
+      },
+      "status": {
+        "type": "string"
+      },
+      "location": {
+        "type": "string"
+      },
+      "county": {
+        "type": "string"
+      },
+      "listedAt": {
+        "type": "string",
+        "format": "date"
+      },
+      "tagline": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "price": {
+        "type": "string"
+      },
+      "priceValue": {
+        "type": "number",
+        "minimum": 0
+      },
+      "suffix": {
+        "type": "string"
+      },
+      "beds": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "baths": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "size": {
+        "type": "string"
+      },
+      "areaSqm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "image": {
+        "type": "string",
+        "pattern": "^\\./assets/"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "src",
+            "alt"
+          ],
+          "properties": {
+            "src": {
+              "type": "string"
+            },
+            "alt": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "alt": {
+        "type": "string"
+      },
+      "seller": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "highlights": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 12
+      }
+    }
+  }
+}
