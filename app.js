@@ -22,7 +22,93 @@ const SELLER_DRAFT_FALLBACK_KEY = 'vylerealty.sellerDraft.v1';
 const SELLER_PHOTO_LIMIT = 8;
 const SELLER_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const DEFAULT_LOCATION = 'Nairobi';
-const screenIds = ['home', 'results', 'detail', 'seller'];
+const screenIds = ['home', 'results', 'detail', 'seller', 'insights', 'article'];
+const insightArticles = [
+  {
+    id: 'finding-your-rhythm-in-westlands',
+    category: 'Area guide',
+    readTime: '5 min read',
+    title: 'Finding your rhythm in Westlands',
+    excerpt: 'A neighbourhood is more than a pin on a map. Use your routines, travel times and daily essentials to find the part that feels right.',
+    image: './assets/hero.jpg',
+    imageAlt: 'A calm, sunlit living room with leafy views',
+    takeaways: [
+      'Compare exact blocks and routes, not just area names.',
+      'Check your commute at the hours you will actually travel.',
+      'Ask what building services and monthly charges include.'
+    ],
+    sections: [
+      { heading: 'Start with the week you actually live', paragraphs: [
+        'Westlands covers a range of settings, from lively commercial streets to quieter residential pockets. A listing’s neighbourhood label is only a starting point; the particular road, building and route can shape your day just as much.',
+        'Write down the places you visit most: work, school, family, shops or the gym. Try the likely routes at the times you would use them, and compare a few homes against that routine rather than relying on distance alone.'
+      ] },
+      { heading: 'Look beyond the front door', paragraphs: [
+        'When viewing a building, ask about access, parking, security arrangements, maintenance and any shared facilities. Confirm which services are included in the rent or service charge and which are billed separately.',
+        'If you can, speak with the property contact about how building issues are reported and handled. The answers help you understand the day-to-day experience—not just the finishes in the apartment.'
+      ] },
+      { heading: 'Give yourself a second visit', paragraphs: [
+        'A quick visit at one time of day cannot tell you everything. Return during a typical commute or in the evening, listen for surrounding activity and check how natural light changes in the rooms you will use most.',
+        'The right fit is personal. A small comparison of routes, recurring costs and the feel of each block can make a shortlist much clearer.'
+      ] }
+    ]
+  },
+  {
+    id: 'questions-before-reserving-off-plan',
+    category: 'Buying',
+    readTime: '4 min read',
+    title: 'Questions to ask before reserving off-plan',
+    excerpt: 'Before making a commitment, get the details in writing, understand the timeline and have the documents reviewed independently.',
+    image: './assets/apartment.jpg',
+    imageAlt: 'A bright apartment interior with considered finishes',
+    takeaways: [
+      'Request the floor plan, specifications and inclusions in writing.',
+      'Clarify payment milestones, handover timing and what happens if plans change.',
+      'Ask an independent property professional or advocate to review the paperwork.'
+    ],
+    sections: [
+      { heading: 'Make the promise specific', paragraphs: [
+        'Marketing images can help you picture a home, but they are not a substitute for the written offer. Ask for the unit’s floor plan, finish schedule, shared-facility details and a clear list of what is included in the price.',
+        'If a feature matters to you—storage, parking, a balcony or a particular finish—confirm how it is described in the agreement and what process applies if it changes.'
+      ] },
+      { heading: 'Understand the timeline and payments', paragraphs: [
+        'Request a schedule showing each payment milestone, the expected completion and handover steps, and how updates will be communicated. Ask what the agreement says about delays, variations, cancellations and refunds.',
+        'Make sure you understand the full amount due at each stage and any additional costs that may apply. Do not rely on verbal assurances where the written documents say something different.'
+      ] },
+      { heading: 'Do an independent review', paragraphs: [
+        'Ask which project approvals and ownership documents are available and who is responsible for each part of the development. Consider visiting the site and looking at completed work by the same developer where possible.',
+        'Before paying a reservation fee or signing, have an independent advocate or qualified property professional review the documents and explain any obligations you are unsure about.'
+      ] }
+    ]
+  },
+  {
+    id: 'compare-rental-costs-clearly',
+    category: 'Renting',
+    readTime: '3 min read',
+    title: 'A clearer way to compare rental costs',
+    excerpt: 'The monthly rent is only one part of the picture. Compare recurring charges and move-in costs side by side before choosing.',
+    image: './assets/house.jpg',
+    imageAlt: 'A welcoming residential home surrounded by greenery',
+    takeaways: [
+      'Compare rent, service charges, utilities, parking and internet together.',
+      'List deposits and one-off fees separately from monthly costs.',
+      'Confirm notice periods, rent changes and repair responsibilities in writing.'
+    ],
+    sections: [
+      { heading: 'Build the full monthly picture', paragraphs: [
+        'For each home, write down the rent alongside service charges, utilities, internet, parking and any other recurring cost. Ask which amounts are included, how separate bills are calculated and whether any charge can change over time.',
+        'Comparing the same set of costs across every option makes it easier to see which home fits your budget. If a figure is not known yet, mark it as a question rather than assuming it is covered.'
+      ] },
+      { heading: 'Separate move-in costs', paragraphs: [
+        'Deposits, connection fees, moving costs and any agency or administration charges belong in a separate one-off column. Confirm which payments are refundable, what conditions apply and when they are due.',
+        'Keep receipts and written explanations for payments, and make sure the agreement reflects what you were told before you commit.'
+      ] },
+      { heading: 'Read the terms as carefully as the price', paragraphs: [
+        'Check the notice period, renewal process, any rent-review terms and who handles repairs. Ask how to report a maintenance issue and what the property contact expects from the tenant.',
+        'A clear written agreement helps everyone start with the same expectations. If a clause is unclear, ask for an explanation before signing.'
+      ] }
+    ]
+  }
+];
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -63,7 +149,10 @@ const state = {
   sellerStep: 1,
   sellerPhotos: [],
   sellerDraftExists: false,
-  sellerDraftRevision: 0
+  sellerDraftRevision: 0,
+  insightCategory: 'All',
+  insightQuery: '',
+  activeArticleId: null
 };
 
 let modalReturnFocus = null;
@@ -120,7 +209,10 @@ function syncSavedNavigation() {
   const count = state.saved.size;
   const counter = $('#saved-count');
   const button = $('#saved-nav');
-  if (counter) counter.textContent = String(count);
+  if (counter) {
+    counter.textContent = String(count);
+    counter.hidden = count === 0;
+  }
   if (button) button.setAttribute('aria-label', `Saved homes, ${count}`);
 }
 
@@ -298,7 +390,72 @@ function renderHomeCards() {
   const grid = $('#featured-grid');
   if (grid) grid.innerHTML = properties.slice(0, 3).map(property => propertyCard(property)).join('');
   renderSimilarCards();
+  renderHomeInsights();
   syncSavedNavigation();
+}
+
+function insightCard(article) {
+  return `<article class="insight-card">
+    <button type="button" class="insight-card-button" data-open-article="${escapeHtml(article.id)}" aria-label="Read ${escapeHtml(article.title)}">
+      <span class="insight-card-image"><img src="${escapeHtml(article.image)}" alt="" loading="lazy" /><span class="insight-image-category">${escapeHtml(article.category)}</span></span>
+      <span class="insight-card-copy">
+        <span class="insight-card-meta">${escapeHtml(article.readTime)}</span>
+        <span class="insight-card-title">${escapeHtml(article.title)}</span>
+        <span class="insight-card-excerpt">${escapeHtml(article.excerpt)}</span>
+        <span class="insight-card-link">Read the guide <span aria-hidden="true">↗</span></span>
+      </span>
+    </button>
+  </article>`;
+}
+
+function renderHomeInsights() {
+  const grid = $('#home-insight-grid');
+  if (grid) grid.innerHTML = insightArticles.slice(0, 3).map(insightCard).join('');
+}
+
+function renderInsights() {
+  const grid = $('#insights-grid');
+  if (!grid) return;
+  const query = state.insightQuery.trim().toLowerCase();
+  const visibleArticles = insightArticles.filter(article => {
+    const matchesCategory = state.insightCategory === 'All' || article.category === state.insightCategory;
+    const searchable = `${article.title} ${article.category} ${article.excerpt}`.toLowerCase();
+    return matchesCategory && (!query || searchable.includes(query));
+  });
+  grid.innerHTML = visibleArticles.map(insightCard).join('');
+  const count = $('#insights-count');
+  if (count) count.textContent = `${visibleArticles.length} ${visibleArticles.length === 1 ? 'guide' : 'guides'}`;
+  $('#insights-empty')?.classList.toggle('is-hidden', visibleArticles.length > 0);
+  $$('.insight-filter').forEach(button => {
+    const active = button.dataset.insightFilter === state.insightCategory;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function renderArticlePage() {
+  const article = insightArticles.find(item => item.id === state.activeArticleId);
+  if (!article) return null;
+  $('#article-breadcrumb').textContent = article.title;
+  $('#article-category').textContent = article.category;
+  $('#article-read-time').textContent = article.readTime;
+  $('#article-title').textContent = article.title;
+  $('#article-deck').textContent = article.excerpt;
+  const image = $('#article-image');
+  image.src = article.image;
+  image.alt = article.imageAlt;
+  $('#article-takeaways').innerHTML = article.takeaways.map(item => `<li>${escapeHtml(item)}</li>`).join('');
+  $('#article-body').innerHTML = article.sections.map(section => `
+    <section class="journal-section"><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>
+  `).join('');
+  $('#related-insights-grid').innerHTML = insightArticles.filter(item => item.id !== article.id).slice(0, 2).map(insightCard).join('');
+  return article;
+}
+
+function openArticle(id, options = {}) {
+  if (!insightArticles.some(article => article.id === id)) return;
+  state.activeArticleId = id;
+  showScreen('article', options);
 }
 
 function scoreSimilar(candidate, selected) {
@@ -443,6 +600,10 @@ function writeUrl(screen, replace = false) {
   url.hash = '';
   if (screen === 'detail' && state.selectedListing) {
     url.searchParams.set('property', state.selectedListing.id);
+  } else if (screen === 'article' && state.activeArticleId) {
+    url.searchParams.set('article', state.activeArticleId);
+  } else if (screen === 'insights') {
+    url.searchParams.set('view', 'insights');
   } else if (screen === 'results') {
     url.searchParams.set('view', state.savedOnly ? 'saved' : 'results');
     if (!state.savedOnly) {
@@ -468,6 +629,7 @@ function writeUrl(screen, replace = false) {
 
 function showScreen(screen, options = {}) {
   if (!screenIds.includes(screen)) return;
+  if (screen === 'article' && !insightArticles.some(article => article.id === state.activeArticleId)) return;
   if (screen === 'results') {
     if (options.resetFilters) resetSearchFilters(options.intent || state.intent, options.location || DEFAULT_LOCATION);
     if (options.intent) setIntent(options.intent);
@@ -482,6 +644,9 @@ function showScreen(screen, options = {}) {
     renderHomeCards();
     animateHeroTagline();
   }
+  if (screen === 'insights') renderInsights();
+  const currentArticle = screen === 'article' ? renderArticlePage() : null;
+  if (screen === 'article' && !currentArticle) return;
   $$('.screen').forEach(element => element.classList.toggle('is-active', element.id === `${screen}-screen`));
   syncHeroVideo();
   if (screen === 'detail' && state.selectedListing) {
@@ -490,6 +655,10 @@ function showScreen(screen, options = {}) {
     setMeta(`${state.savedOnly ? 'Saved homes' : state.intent === 'rent' ? 'Homes to rent' : 'Homes for sale'} | vylerealty`, 'Explore considered homes in Nairobi and refine a search by neighbourhood, budget, rooms and size.');
   } else if (screen === 'seller') {
     setMeta('List a property | vylerealty', 'Preview the Vylerealty seller listing flow for landlords, agents and developers in Nairobi.');
+  } else if (screen === 'insights') {
+    setMeta('Insights | vylerealty', 'Neighbourhood notes, buying questions and practical rental advice for your next move.');
+  } else if (screen === 'article' && currentArticle) {
+    setMeta(`${currentArticle.title} | vylerealty`, currentArticle.excerpt);
   } else {
     setMeta('vylerealty — Find a place to belong', 'Thoughtfully presented homes, apartments and new developments across Nairobi.');
   }
@@ -503,6 +672,20 @@ function readUrlState() {
   const propertyId = params.get('property');
   if (propertyId) {
     openListing(propertyId, { writeUrl: false, scroll: false });
+    return;
+  }
+  const articleId = params.get('article');
+  if (articleId) {
+    if (insightArticles.some(article => article.id === articleId)) {
+      state.activeArticleId = articleId;
+      showScreen('article', { writeUrl: false, scroll: false });
+    } else {
+      showScreen('insights', { writeUrl: false, scroll: false });
+    }
+    return;
+  }
+  if (params.get('view') === 'insights') {
+    showScreen('insights', { writeUrl: false, scroll: false });
     return;
   }
   if (params.get('view') === 'seller') {
@@ -1275,6 +1458,16 @@ document.addEventListener('click', event => {
   const openCard = event.target.closest('[data-open-listing]');
   if (openCard) { event.preventDefault(); openListing(openCard.dataset.openListing); return; }
 
+  const openArticleButton = event.target.closest('[data-open-article]');
+  if (openArticleButton) { event.preventDefault(); openArticle(openArticleButton.dataset.openArticle); return; }
+
+  const insightFilter = event.target.closest('[data-insight-filter]');
+  if (insightFilter) {
+    state.insightCategory = insightFilter.dataset.insightFilter;
+    renderInsights();
+    return;
+  }
+
   const save = event.target.closest('[data-save]');
   if (save) {
     event.preventDefault();
@@ -1316,7 +1509,9 @@ document.addEventListener('click', event => {
   const target = event.target.closest('[data-target]');
   if (target) {
     const id = target.dataset.target;
-    if (id === 'insights' || id === 'how-it-works') {
+    if (id === 'insights') {
+      showScreen('insights');
+    } else if (id === 'how-it-works') {
       showScreen('home');
       setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 90);
     }
@@ -1341,6 +1536,10 @@ document.addEventListener('click', event => {
 });
 
 $$('.search-tab').forEach(tab => tab.addEventListener('click', () => setIntent(tab.dataset.intent)));
+$('#insights-search')?.addEventListener('input', event => {
+  state.insightQuery = event.target.value;
+  renderInsights();
+});
 
 $('#home-search').addEventListener('submit', event => {
   event.preventDefault();
@@ -1479,7 +1678,6 @@ $('#read-more').addEventListener('click', () => {
   $('#read-more').innerHTML = state.descriptionExpanded ? 'Show less <span>↑</span>' : 'Read full description <span>↓</span>';
 });
 $('#seller-profile-preview')?.addEventListener('click', () => toast('Public seller profile pages are planned for a later release.'));
-$$('[data-article-preview]').forEach(button => button.addEventListener('click', () => toast('Journal previews are not connected in this prototype.')));
 
 $$('.modal').forEach(modal => modal.addEventListener('click', event => {
   if (event.target === modal) closeModal(modal);
