@@ -18,7 +18,7 @@
     "size": "118 m²",
     "image": "./assets/hero.jpg",
     "alt": "Bright apartment living room with leafy views",
-    "seller": "vylerealty partner",
+    "seller": "Sample seller",
     "description": "A light-filled, well-proportioned apartment with a calm outlook and an easy connection to the neighbourhood. Sample listing information for the prototype; details will be supplied and reviewed before launch.",
     "areaSqm": 118,
     "highlights": [
@@ -46,7 +46,7 @@
     "size": "280 m²",
     "image": "./assets/house.jpg",
     "alt": "Contemporary home set in a leafy garden",
-    "seller": "vylerealty partner",
+    "seller": "Sample seller",
     "description": "Set among mature greenery, this welcoming home brings together generous living spaces, natural materials and a private garden. Sample listing information for the prototype; details will be supplied and reviewed before launch.",
     "areaSqm": 280,
     "highlights": [
@@ -74,7 +74,7 @@
     "size": "104 m²",
     "image": "./assets/apartment.jpg",
     "alt": "Contemporary mid-rise apartment building",
-    "seller": "vylerealty developer partner",
+    "seller": "Sample seller",
     "description": "A contemporary apartment in a well-connected neighbourhood, with a thoughtful mix of shared amenities and private space. Sample project information for the prototype; unit availability and completion details would be confirmed by the developer.",
     "areaSqm": 104,
     "highlights": [
@@ -102,7 +102,7 @@
     "size": "170 m²",
     "image": "./assets/hero.jpg",
     "alt": "Warm, uncluttered apartment interior",
-    "seller": "vylerealty landlord partner",
+    "seller": "Sample seller",
     "description": "An airy home with room to settle in, generous natural light and a convenient Lavington address. Sample listing information for the prototype; details will be supplied and reviewed before launch.",
     "areaSqm": 170,
     "highlights": [
@@ -130,7 +130,7 @@
     "size": "156 m²",
     "image": "./assets/apartment.jpg",
     "alt": "Calm, contemporary apartment building in a green neighbourhood",
-    "seller": "vylerealty agent partner",
+    "seller": "Sample seller",
     "description": "A well-proportioned apartment with generous light, considered shared spaces and a central Kileleshwa address. Sample listing information for the prototype; all details would be provided by the seller and reviewed before launch.",
     "areaSqm": 156,
     "highlights": [
