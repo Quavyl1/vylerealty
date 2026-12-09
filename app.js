@@ -24,7 +24,7 @@ const SELLER_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const DEFAULT_LOCATION = 'Nairobi';
 const SQUARE_FEET_PER_SQUARE_METRE = 10.763910416709722;
 const DEFAULT_AREA_CONVERTER_NOTE = 'Enter either value to convert. 1 m² ≈ 10.76 ft².';
-const screenIds = ['home', 'results', 'detail', 'seller', 'insights', 'article'];
+const screenIds = ['home', 'results', 'detail', 'seller', 'about', 'insights', 'article'];
 const insightArticles = [
   {
     id: 'finding-your-rhythm-in-westlands',
@@ -611,7 +611,7 @@ function renderResults() {
     ? 'Saved homes'
     : state.intent === 'rent' ? `Homes to rent in ${displayLocation}` : `Homes for sale in ${displayLocation}`;
   const subtitle = state.savedOnly
-    ? 'A shortlist saved on this device. Sign-in and cross-device sync are not connected yet.'
+    ? 'A shortlist saved on this device. Accounts and cross-device sync are not available in this prototype.'
     : state.intent === 'rent' ? 'Long-term rentals, with the details made clear.' : 'A thoughtful selection, from neighbourhood homes to new developments.';
   $('#results-title').textContent = title;
   $('#results-subtitle').textContent = subtitle;
@@ -644,6 +644,8 @@ function writeUrl(screen, replace = false) {
     url.searchParams.set('article', state.activeArticleId);
   } else if (screen === 'insights') {
     url.searchParams.set('view', 'insights');
+  } else if (screen === 'about') {
+    url.searchParams.set('view', 'about');
   } else if (screen === 'results') {
     url.searchParams.set('view', state.savedOnly ? 'saved' : 'results');
     if (!state.savedOnly) {
@@ -667,6 +669,21 @@ function writeUrl(screen, replace = false) {
   window.history[method]({ screen }, '', url);
 }
 
+function syncPrimaryNavigation(screen) {
+  const primaryScreen = screen === 'article' ? 'insights' : screen;
+  $$('.main-nav button').forEach(button => {
+    let active = false;
+    if (button.dataset.intentNav) {
+      active = primaryScreen === 'results' && !state.savedOnly && button.dataset.intentNav === state.intent;
+    } else if (button.dataset.screen) {
+      active = button.dataset.screen === primaryScreen && (!button.dataset.type || button.dataset.type === state.type);
+    }
+    button.classList.toggle('is-current', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+}
+
 function showScreen(screen, options = {}) {
   if (!screenIds.includes(screen)) return;
   if (screen === 'article' && !insightArticles.some(article => article.id === state.activeArticleId)) return;
@@ -688,13 +705,16 @@ function showScreen(screen, options = {}) {
   const currentArticle = screen === 'article' ? renderArticlePage() : null;
   if (screen === 'article' && !currentArticle) return;
   $$('.screen').forEach(element => element.classList.toggle('is-active', element.id === `${screen}-screen`));
+  syncPrimaryNavigation(screen);
   syncHeroVideo();
   if (screen === 'detail' && state.selectedListing) {
     setMeta(`${state.selectedListing.title} | vylerealty`, `${state.selectedListing.location}, Nairobi. ${state.selectedListing.description.slice(0, 130)}`);
   } else if (screen === 'results') {
     setMeta(`${state.savedOnly ? 'Saved homes' : state.intent === 'rent' ? 'Homes to rent' : 'Homes for sale'} | vylerealty`, 'Explore considered homes in Nairobi and refine a search by neighbourhood, budget, rooms and size.');
   } else if (screen === 'seller') {
-    setMeta('List a property | vylerealty', 'Preview the Vylerealty seller listing flow for landlords, agents and developers in Nairobi.');
+    setMeta('Start a listing | vylerealty', 'Prepare a private property listing draft for Nairobi. Drafts and photos stay in this browser and are not submitted or published.');
+  } else if (screen === 'about') {
+    setMeta('About Vylerealty | Nairobi property discovery', 'Learn about Vylerealty’s Nairobi-first approach to thoughtful property discovery, local context and a clearer home search.');
   } else if (screen === 'insights') {
     setMeta('Insights | vylerealty', 'Neighbourhood notes, buying questions and practical rental advice for your next move.');
   } else if (screen === 'article' && currentArticle) {
@@ -726,6 +746,10 @@ function readUrlState() {
   }
   if (params.get('view') === 'insights') {
     showScreen('insights', { writeUrl: false, scroll: false });
+    return;
+  }
+  if (params.get('view') === 'about') {
+    showScreen('about', { writeUrl: false, scroll: false });
     return;
   }
   if (params.get('view') === 'seller') {
@@ -960,7 +984,9 @@ function renderEnquiryPreview(viewing) {
 
 function closeMenu() {
   $('.main-nav')?.classList.remove('is-open');
-  $('.menu-toggle')?.setAttribute('aria-expanded', 'false');
+  const toggle = $('.menu-toggle');
+  toggle?.setAttribute('aria-expanded', 'false');
+  toggle?.setAttribute('aria-label', 'Open menu');
 }
 
 function toast(message) {
@@ -1552,18 +1578,6 @@ document.addEventListener('click', event => {
   const loc = event.target.closest('[data-location]');
   if (loc) { showScreen('results', { location: loc.dataset.location, intent: loc.dataset.intent, resetFilters: true }); return; }
 
-  const target = event.target.closest('[data-target]');
-  if (target) {
-    const id = target.dataset.target;
-    if (id === 'insights') {
-      showScreen('insights');
-    } else if (id === 'how-it-works' || id === 'about') {
-      showScreen('home');
-      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 90);
-    }
-    return;
-  }
-
   const screenButton = event.target.closest('[data-screen]');
   if (screenButton) {
     const intent = screenButton.dataset.intent;
@@ -1715,17 +1729,12 @@ $('#seller-photo-list').addEventListener('click', event => {
   renderSellerPhotos();
   scheduleSellerDraftSave();
 });
-$('#login-submit').addEventListener('click', () => {
-  closeModal($('#login-modal'));
-  toast('Sign-in is not connected; no account was created.');
-});
 $('#read-more').addEventListener('click', () => {
   state.descriptionExpanded = !state.descriptionExpanded;
   $('#detail-description').classList.toggle('is-collapsed', !state.descriptionExpanded);
   $('#read-more').setAttribute('aria-expanded', state.descriptionExpanded ? 'true' : 'false');
   $('#read-more').innerHTML = state.descriptionExpanded ? 'Show less <span>↑</span>' : 'Read full description <span>↓</span>';
 });
-$('#seller-profile-preview')?.addEventListener('click', () => toast('Public seller profile pages are planned for a later release.'));
 
 $$('.modal').forEach(modal => modal.addEventListener('click', event => {
   if (event.target === modal) closeModal(modal);
@@ -1755,4 +1764,5 @@ document.addEventListener('keydown', event => {
 $('.menu-toggle').addEventListener('click', event => {
   const open = $('.main-nav').classList.toggle('is-open');
   event.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+  event.currentTarget.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 });

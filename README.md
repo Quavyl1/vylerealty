@@ -10,7 +10,7 @@ The responsive frontend lives at the repository root and can be published direct
 
 ```text
 .
-├── index.html                  # Home, results, property detail and seller screens
+├── index.html                  # Home, About, discovery, details, journal and seller screens
 ├── styles.css                  # Responsive design system and page styling
 ├── app.js                      # Frontend interactions and JSON data loader
 ├── data/
@@ -76,13 +76,13 @@ The first database migration is staged in `supabase/migrations/`. It defines sel
 ## Prototype scope
 
 - **Home:** full-bleed, subtle looping hero video, neighbourhood discovery and a focused search.
-- **About and footer:** a short brand introduction and responsive footer with home discovery, saved homes, seller, journal and contact navigation. The contact route leads to property enquiry previews; messages are not sent.
+- **About and footer:** a dedicated, shareable About page and responsive footer with property discovery, saved homes, seller, journal and enquiry navigation. Seller entry points use one consistent “Start a listing” action; there is no separate, duplicate “List with us” page.
 - **Results:** buy/rent search with price, type, neighbourhood, bedrooms, bathrooms, floor area, readiness and sorting filters; includes a live sq ft/m² converter beside the floor-area filter.
 - **Shareable discovery:** search criteria and property details are encoded in the URL so a link can reopen the same sample view.
 - **Insights:** a searchable journal of area guides, buying advice and rental guidance, with article pages, related reads and shareable article URLs.
 - **Saved homes:** favourites persist in this browser and stay in sync across open tabs; the header links to them beside the listing CTA with a heart icon, count badge and reduced-motion-aware heartbeat when a home is saved. No account or cross-device sync is connected.
 - **Property detail:** a gallery-ready layout, listing-specific highlights, context-aware similar homes with match cues, share actions and question/viewing previews that summarize the selected property, contact preference and requested date/time.
 - **Seller intake:** a three-step profile, property-details and review flow with field validation, photo selection and a listing preview. Draft text and photos autosave locally in this browser (IndexedDB when available, text-only localStorage fallback); nothing is uploaded, submitted or published.
-- **Dialogs:** sign-in and private-enquiry demonstrations.
+- **Dialogs:** private-enquiry previews. Account sign-in is not shown because authentication is not connected.
 
-The enquiry/viewing form does not send or save contact details. Seller drafts are saved only in this browser; they include the profile contact fields and selected photos when IndexedDB is available. If only the localStorage fallback is available, text is saved but photos must be selected again after a reload. Nothing is uploaded, submitted or published, and the seller screen offers a control to clear the local draft. The WhatsApp action shares the sample listing link with a contact chosen by the visitor; it does not contact a seller. Sign-in and publishing are not connected. Add the backend, rate-limiting, verified listing content and approved privacy/legal copy before production use.
+The enquiry/viewing form does not send or save contact details. Seller drafts are saved only in this browser; they include the profile contact fields and selected photos when IndexedDB is available. If only the localStorage fallback is available, text is saved but photos must be selected again after a reload. Nothing is uploaded, submitted or published, and the seller screen offers a control to clear the local draft. The WhatsApp action shares the sample listing link with a contact chosen by the visitor; it does not contact a seller. Account sign-in and publishing are not connected. Add the backend, rate-limiting, verified listing content and approved privacy/legal copy before production use.
