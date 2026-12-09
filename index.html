@@ -58,7 +58,7 @@
           </div>
         </div>
       </div>
-      <p class="hero-video-tagline page-wrap">Property search, with a little more thought.</p>
+      <p class="hero-video-tagline page-wrap"><span>Property</span> <span>search,</span> <span>with</span> <span>a</span> <span>little</span> <span>more</span> <span>thought.</span></p>
 
       <div class="trust-strip page-wrap">
         <p><span class="trust-mark">01</span> Thoughtful listings</p>
@@ -131,7 +131,7 @@
         <div class="breadcrumbs"><button data-screen="home">Home</button><span>/</span><button id="detail-back-results" data-screen="results">Nairobi</button><span>/</span><span id="detail-breadcrumb">Property details</span></div>
         <div class="detail-topline"><div><p class="eyebrow" id="detail-kicker">FOR SALE · APARTMENT</p><h1 id="detail-title">A considered home in Nairobi</h1><p class="detail-location"><span aria-hidden="true">⌖</span> <span id="detail-location">Westlands, Nairobi</span></p></div><div class="detail-actions"><button class="icon-action" id="detail-save" type="button" aria-label="Save this property" aria-pressed="false">♡</button><button class="icon-action" id="share-property" type="button" aria-label="Share this property">↗</button></div></div>
         <div class="detail-gallery"><div class="detail-main-frame"><img id="detail-main-image" src="./assets/hero.jpg" alt="Property interior" /><button class="gallery-nav gallery-prev" type="button" data-gallery-step="-1" aria-label="Previous photograph" hidden>←</button><button class="gallery-nav gallery-next" type="button" data-gallery-step="1" aria-label="Next photograph" hidden>→</button><span class="gallery-counter" id="gallery-count" aria-live="polite">01 / 01</span></div><div class="detail-side-images"><div class="gallery-note gallery-editorial"><p class="eyebrow">A closer look</p><strong id="gallery-title">Sample photograph</strong><p id="gallery-copy">More images can be added when a listing gallery is provided and reviewed.</p></div></div></div>
-        <div class="detail-columns"><article class="detail-description"><div class="detail-facts"><div><strong id="detail-beds">2</strong><span>Bedrooms</span></div><div><strong id="detail-baths">2</strong><span>Bathrooms</span></div><div><strong id="detail-size">118 m²</strong><span>Internal area</span></div><div><strong id="detail-availability">Ready</strong><span>Availability</span></div></div><div class="copy-block"><p class="eyebrow">The property</p><h2 id="detail-heading">A little more room to live.</h2><p id="detail-description" class="is-collapsed">A light-filled, well-proportioned home with considered finishes and an easy connection to the neighbourhood. This sample description is illustrative and will be replaced with seller-provided information.</p><button class="underlined-link" id="read-more" type="button" aria-expanded="false" aria-controls="detail-description">Read full description <span>↓</span></button></div><div class="copy-block highlights-block"><p class="eyebrow">At a glance</p><div class="highlight-tags" id="detail-highlights"></div></div><div class="seller-profile"><div class="seller-avatar">VR</div><div><p class="seller-name" id="seller-name">vylerealty partner</p><p class="seller-meta">Seller profile · Contact details shared by choice</p></div><button class="underlined-link" id="seller-profile-preview" type="button">View profile <span>↗</span></button></div></article>
+        <div class="detail-columns"><article class="detail-description"><div class="detail-facts"><div><strong id="detail-beds">2</strong><span>Bedrooms</span></div><div><strong id="detail-baths">2</strong><span>Bathrooms</span></div><div><strong id="detail-size">118 m²</strong><span>Internal area</span></div><div><strong id="detail-availability">Ready</strong><span>Availability</span></div></div><div class="copy-block"><p class="eyebrow">The property</p><h2 id="detail-heading">A little more room to live.</h2><p id="detail-description" class="is-collapsed">A light-filled, well-proportioned home with considered finishes and an easy connection to the neighbourhood. This sample description is illustrative and will be replaced with seller-provided information.</p><button class="underlined-link" id="read-more" type="button" aria-expanded="false" aria-controls="detail-description">Read full description <span>↓</span></button></div><div class="copy-block highlights-block"><p class="eyebrow">Property highlights</p><div class="highlight-tags" id="detail-highlights"></div></div><div class="seller-profile"><div class="seller-avatar">VR</div><div><p class="seller-name" id="detail-seller-name">vylerealty partner</p><p class="seller-meta">Seller profile · Contact details shared by choice</p></div><button class="underlined-link" id="seller-profile-preview" type="button">View profile <span>↗</span></button></div></article>
           <aside class="enquiry-card"><p class="eyebrow" id="detail-purpose">FOR SALE</p><p class="detail-price" id="detail-price">KES 12,800,000</p><p class="price-note" id="price-note">Asking price · KES</p><div class="enquiry-rule"></div><p class="enquiry-intro">Interested in this home? Send a private enquiry to arrange a viewing or request more information.</p><button class="button button-dark enquiry-button" data-open-modal="enquiry-modal">Enquire about this property <span>↗</span></button><a class="button button-light enquiry-button" id="whatsapp-button" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Share this listing on WhatsApp</a><p class="privacy-note">Your enquiry details stay in this prototype and are not sent.</p><div class="seller-verified"><span class="checkmark">i</span><span><strong>Seller review is part of the pilot</strong><small>This sample listing has not been independently verified.</small></span></div></aside>
         </div>
         <section class="similar-section"><div class="section-heading"><div><p class="eyebrow">More to consider</p><h2>Similar homes</h2></div><button class="underlined-link" data-screen="results">View all <span>↗</span></button></div><div class="property-grid" id="similar-grid"></div></section>
@@ -141,15 +141,108 @@
     <!-- SELLER ONBOARDING -->
     <section id="seller-screen" class="screen" aria-label="List your property">
       <div class="seller-page page-wrap">
-        <div class="seller-intro"><p class="eyebrow">A simple start for good listings</p><h1>Put your property<br /><em>in good company.</em></h1><p>Join the Nairobi pilot and manage your listing with a little more clarity. There is no charge during the pilot.</p><div class="seller-benefit"><span>01</span><p>Reach people actively looking in Nairobi.</p></div><div class="seller-benefit"><span>02</span><p>Keep control of your contact preferences.</p></div><div class="seller-benefit"><span>03</span><p>Review your listing before it goes live.</p></div></div>
+        <div class="seller-intro">
+          <p class="eyebrow">A simple start for good listings</p>
+          <h1>Put your property<br /><em>in good company.</em></h1>
+          <p>Use this three-step preview to shape a clear listing for the Nairobi pilot. Your draft stays in this browser and is not submitted or published.</p>
+          <div class="seller-benefit"><span>01</span><p>Reach people actively looking in Nairobi.</p></div>
+          <div class="seller-benefit"><span>02</span><p>Keep control of your contact preferences.</p></div>
+          <div class="seller-benefit"><span>03</span><p>Review your listing before it goes live.</p></div>
+        </div>
         <div class="seller-form-card">
-          <div class="form-progress"><span class="step-active">01</span><i></i><span>02</span><i></i><span>03</span><small>YOUR PROFILE &nbsp; / &nbsp; PROPERTY &nbsp; / &nbsp; REVIEW</small></div>
-          <div id="seller-step-one"><p class="eyebrow">First, tell us who you are</p><h2>Create your seller profile</h2><p class="form-copy">Preview the seller steps; your details are not saved.</p>
-            <div class="role-options" role="group" aria-label="Seller type"><button type="button" class="role-option is-selected" data-seller-role="Landlord" aria-pressed="true"><span class="role-symbol">⌂</span><strong>Landlord</strong><small>One or more properties</small></button><button type="button" class="role-option" data-seller-role="Agent" aria-pressed="false"><span class="role-symbol">◫</span><strong>Agent</strong><small>Independent or agency</small></button><button type="button" class="role-option" data-seller-role="Developer" aria-pressed="false"><span class="role-symbol">▤</span><strong>Developer</strong><small>Projects and units</small></button></div>
-            <div class="form-two-col"><label class="form-label">Your name<input placeholder="e.g. Wanjiku Kamau" /></label><label class="form-label">Phone number<input placeholder="+254 7XX XXX XXX" /></label></div><label class="form-label">Email address<input type="email" placeholder="you@example.com" /></label><label class="form-label">Public profile name <span class="optional">Optional</span><input id="public-name" placeholder="How you would like to appear" /></label>
-            <label class="check-label"><input type="checkbox" /> I agree to the pilot terms and privacy notice.</label><button class="button button-dark form-next" id="seller-next">Continue to property details <span>→</span></button><p class="form-security">Your private contact and verification details are not shown publicly by default.</p>
+          <div class="form-progress" aria-label="Listing progress">
+            <span class="seller-step-number step-active" data-step-number="1" aria-current="step">01</span><i></i>
+            <span class="seller-step-number" data-step-number="2">02</span><i></i>
+            <span class="seller-step-number" data-step-number="3">03</span>
+            <small>YOUR PROFILE &nbsp; / &nbsp; PROPERTY &nbsp; / &nbsp; REVIEW</small>
           </div>
-          <div id="seller-step-two" class="is-hidden"><p class="eyebrow">Step 2 · Property details</p><h2>Start with the essentials</h2><p class="form-copy">You can add photos and more detail in the next step.</p><label class="form-label">Listing title<input placeholder="e.g. Bright two-bedroom apartment in Kilimani" /></label><div class="form-two-col"><label class="form-label">Listing purpose<select><option>For sale</option><option>For rent</option></select></label><label class="form-label">Property type<select><option>Apartment</option><option>House</option><option>Development</option></select></label></div><div class="form-two-col"><label class="form-label">County / town<input value="Nairobi" /></label><label class="form-label">Neighbourhood<input placeholder="e.g. Kilimani" /></label></div><div class="form-two-col"><label class="form-label">Price (KES)<input placeholder="Enter asking price" /></label><label class="form-label">Bedrooms<input placeholder="e.g. 2" /></label></div><div class="form-step-actions"><button class="button button-light" id="seller-back">← Back</button><button class="button button-dark" id="seller-submit">Save draft <span>→</span></button></div><p class="form-security">A review step is planned before publishing. This preview does not store a draft.</p></div>
+          <div class="seller-draft-toolbar">
+            <p id="seller-draft-status" role="status" aria-live="polite">Drafts save only in this browser; nothing is sent or published.</p>
+            <button class="underlined-link" id="clear-seller-draft" type="button" hidden>Start a new draft</button>
+          </div>
+
+          <section id="seller-step-1" class="seller-step" aria-labelledby="seller-profile-heading">
+            <p class="eyebrow">Step 1 · Your profile</p>
+            <h2 id="seller-profile-heading" tabindex="-1">Create your seller profile</h2>
+            <p class="form-copy">Tell us how a prospective buyer or renter can identify you.</p>
+            <div class="role-options" role="group" aria-label="Seller type">
+              <button type="button" class="role-option is-selected" data-seller-role="Landlord" aria-pressed="true"><span class="role-symbol" aria-hidden="true">⌂</span><strong>Landlord</strong><small>One or more properties</small></button>
+              <button type="button" class="role-option" data-seller-role="Agent" aria-pressed="false"><span class="role-symbol" aria-hidden="true">◫</span><strong>Agent</strong><small>Independent or agency</small></button>
+              <button type="button" class="role-option" data-seller-role="Developer" aria-pressed="false"><span class="role-symbol" aria-hidden="true">▤</span><strong>Developer</strong><small>Projects and units</small></button>
+            </div>
+            <div class="form-two-col">
+              <label class="form-label" for="seller-name">Your name<input id="seller-name" name="sellerName" required minlength="2" autocomplete="name" placeholder="e.g. Wanjiku Kamau" /></label>
+              <label class="form-label" for="seller-phone">Phone number<input id="seller-phone" name="sellerPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+254 7XX XXX XXX" /></label>
+            </div>
+            <label class="form-label" for="seller-email">Email address<input id="seller-email" name="sellerEmail" type="email" required autocomplete="email" placeholder="you@example.com" /></label>
+            <label class="form-label" for="public-name">Public profile name <span class="optional">Optional</span><input id="public-name" name="publicName" autocomplete="organization" placeholder="How you would like to appear" /></label>
+            <label class="check-label" for="seller-demo-ack"><input id="seller-demo-ack" type="checkbox" required /> I understand this is a local-only draft. It will not be submitted or published.</label>
+            <div class="seller-step-actions">
+              <button class="underlined-link" type="button" data-save-seller-draft>Save draft &amp; leave</button>
+              <button class="button button-dark" id="seller-next" type="button">Continue to property details <span>→</span></button>
+            </div>
+            <p class="form-security">Your contact details are saved only in this browser. Clear the draft before sharing this device.</p>
+          </section>
+
+          <section id="seller-step-2" class="seller-step is-hidden" aria-labelledby="seller-property-heading">
+            <p class="eyebrow">Step 2 · Property details</p>
+            <h2 id="seller-property-heading" tabindex="-1">Start with the essentials</h2>
+            <p class="form-copy">Add the facts a Nairobi buyer or renter needs to compare your property.</p>
+            <label class="form-label" for="seller-title">Listing title<input id="seller-title" name="listingTitle" required minlength="5" maxlength="180" placeholder="e.g. Bright two-bedroom apartment in Kilimani" /></label>
+            <div class="form-two-col">
+              <label class="form-label" for="seller-purpose">Listing purpose<select id="seller-purpose" name="purpose" required><option value="sale">For sale</option><option value="rent">For rent</option></select></label>
+              <label class="form-label" for="seller-type">Property type<select id="seller-type" name="propertyType" required><option>Apartment</option><option>House</option><option>Development</option></select></label>
+            </div>
+            <div class="form-two-col">
+              <label class="form-label" for="seller-county">County / town<input id="seller-county" name="county" value="Nairobi" required /></label>
+              <label class="form-label" for="seller-location">Neighbourhood<input id="seller-location" name="location" required placeholder="e.g. Kilimani" /></label>
+            </div>
+            <div class="form-two-col">
+              <label class="form-label" for="seller-price"><span id="seller-price-label">Asking price (KES)</span><input id="seller-price" name="priceKes" type="number" min="1" max="999999999999" step="1" inputmode="numeric" required placeholder="Enter amount in KES" /></label>
+              <label class="form-label" for="seller-availability">Availability<select id="seller-availability" name="availability"><option value="ready">Ready to move in</option><option value="offplan">Off-plan / ongoing</option></select></label>
+            </div>
+            <div class="form-two-col">
+              <label class="form-label" for="seller-beds">Bedrooms<input id="seller-beds" name="bedrooms" type="number" min="0" max="50" step="1" inputmode="numeric" required value="2" /></label>
+              <label class="form-label" for="seller-baths">Bathrooms<input id="seller-baths" name="bathrooms" type="number" min="0" max="50" step="1" inputmode="numeric" required value="1" /></label>
+            </div>
+            <label class="form-label" for="seller-area">Floor area <span class="optional">Optional · m²</span><input id="seller-area" name="areaSqm" type="number" min="0" max="1000000" step="0.1" inputmode="decimal" placeholder="e.g. 118" /></label>
+            <label class="form-label" for="seller-description">Property description <span class="optional">Optional</span><textarea id="seller-description" name="description" rows="4" maxlength="3000" placeholder="Share a few useful details about the home, its setting and amenities."></textarea></label>
+            <div class="seller-photo-field">
+              <div class="seller-photo-heading"><div><label for="seller-photos">Property photos <span class="optional">Optional</span></label><p>Choose up to 8 JPG, PNG or WebP images · 5 MB each</p></div><label class="button button-light seller-photo-select" for="seller-photos">Choose photos<input id="seller-photos" class="seller-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label></div>
+              <div id="seller-photo-list" class="seller-photo-list" aria-live="polite"></div>
+            </div>
+            <div class="seller-step-actions seller-step-actions-multiple">
+              <button class="button button-light" id="seller-back" type="button">← Back</button>
+              <button class="underlined-link" type="button" data-save-seller-draft>Save draft &amp; leave</button>
+              <button class="button button-dark" id="seller-details-next" type="button">Review listing <span>→</span></button>
+            </div>
+            <p class="form-security">Photos and form details stay in this browser until you clear the draft. Nothing is uploaded.</p>
+          </section>
+
+          <section id="seller-step-3" class="seller-step is-hidden" aria-labelledby="seller-review-heading">
+            <p class="eyebrow">Step 3 · Review</p>
+            <h2 id="seller-review-heading" tabindex="-1">Review your listing draft</h2>
+            <p class="form-copy">Check your details before saving this private, local draft.</p>
+            <div class="seller-review-profile">
+              <div><p class="seller-review-label">Seller profile</p><strong id="seller-review-name">Your name</strong><p id="seller-review-contact">Contact details</p></div>
+              <button class="underlined-link" type="button" data-edit-seller-step="1">Edit profile</button>
+            </div>
+            <article class="seller-review-listing">
+              <div id="seller-review-photos" class="seller-review-photos"></div>
+              <div class="seller-review-copy">
+                <div class="seller-review-title-row"><div><p class="seller-review-label" id="seller-review-type">Apartment · For sale</p><h3 id="seller-review-title">Your property title</h3><p id="seller-review-location">Neighbourhood, Nairobi</p></div><strong id="seller-review-price">KES —</strong></div>
+                <div id="seller-review-facts" class="seller-review-facts"></div>
+                <p id="seller-review-description" class="seller-review-description"></p>
+                <button class="underlined-link" type="button" data-edit-seller-step="2">Edit property details</button>
+              </div>
+            </article>
+            <div class="seller-review-notice"><span aria-hidden="true">i</span><p>This draft is stored on this device only. It has not been sent to Vylerealty, published, or added to live inventory.</p></div>
+            <div class="seller-step-actions seller-step-actions-multiple">
+              <button class="button button-light" id="seller-review-back" type="button">← Back to details</button>
+              <button class="button button-dark" id="seller-submit" type="button">Save draft &amp; finish later <span>✓</span></button>
+            </div>
+            <p class="form-security">Use “Start a new draft” above to clear the saved profile, listing and photos from this browser.</p>
+          </section>
         </div>
       </div>
     </section>
@@ -158,7 +251,7 @@
   <footer class="site-footer"><div class="page-wrap footer-top"><img src="./assets/vylerealty-logo.svg" alt="vylerealty" /><p>Local insight for your next move.</p><div class="footer-links"><button data-screen="results" data-intent="sale">Buy</button><button data-intent-nav="rent">Rent</button><button data-screen="seller">List a property</button><a href="#insights" data-target="insights">Insights</a></div></div><div class="page-wrap footer-bottom"><span>© 2026 vylerealty · Nairobi pilot</span><span>Illustrative prototype · Not an active listings service</span></div></footer>
 
   <!-- Contact form -->
-  <div class="modal" id="enquiry-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="enquiry-title"><div class="modal-backdrop" data-close-modal></div><div class="modal-panel"><button class="modal-close" data-close-modal aria-label="Close">×</button><p class="eyebrow">Private enquiry</p><h2 id="enquiry-title">Ask about this property.</h2><p class="modal-copy" id="modal-property-name">Send your message directly to the listing contact.</p><form id="enquiry-form"><label class="form-label">Your name<input required autocomplete="name" placeholder="Your name" /></label><label class="form-label">Email or phone<input required type="text" autocomplete="off" placeholder="How you would prefer to be contacted" /></label><label class="form-label">What can we help with?<select id="enquiry-kind"><option value="question">Ask a question</option><option value="viewing">Request a viewing</option></select></label><div class="form-two-col is-hidden" id="viewing-preferences"><label class="form-label">Preferred date<input id="viewing-date" type="date" /></label><label class="form-label">Preferred time<select id="viewing-time"><option value="">Flexible</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label></div><label class="form-label">Message<textarea rows="3" placeholder="Add a note or question (optional)"></textarea></label><button class="button button-dark form-next" id="enquiry-submit" type="submit">Preview enquiry <span>↗</span></button><p class="form-security">This demo does not send or save contact details. Live enquiries will need a connected, secure backend.</p></form><div class="success-state is-hidden" id="enquiry-success" role="status" aria-live="polite"><span class="success-icon">✓</span><h3 id="enquiry-success-title">Enquiry preview ready.</h3><p id="enquiry-success-copy">Nothing was sent or stored. This is a preview of Vylerealty’s future private enquiry flow.</p><button class="button button-light" data-close-modal>Done</button></div></div></div>
+  <div class="modal" id="enquiry-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="enquiry-title"><div class="modal-backdrop" data-close-modal></div><div class="modal-panel"><button class="modal-close" data-close-modal aria-label="Close">×</button><p class="eyebrow">Private enquiry</p><h2 id="enquiry-title">Ask about this property.</h2><p class="modal-copy" id="modal-property-name">Send your message directly to the listing contact.</p><form id="enquiry-form"><label class="form-label">Your name<input id="enquiry-name" required autocomplete="name" placeholder="Your name" /></label><label class="form-label">Email or phone<input id="enquiry-contact" required type="text" autocomplete="off" placeholder="How you would prefer to be contacted" /></label><label class="form-label">What can we help with?<select id="enquiry-kind"><option value="question">Ask a question</option><option value="viewing">Request a viewing</option></select></label><div class="form-two-col is-hidden" id="viewing-preferences"><label class="form-label">Preferred date<input id="viewing-date" type="date" /></label><label class="form-label">Preferred time<select id="viewing-time"><option value="">Flexible</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label></div><label class="form-label">Message<textarea id="enquiry-message" rows="3" placeholder="Add a note or question (optional)"></textarea></label><button class="button button-dark form-next" id="enquiry-submit" type="submit">Preview enquiry <span>↗</span></button><p class="form-security">This demo does not send or save contact details. Live enquiries will need a connected, secure backend.</p></form><div class="success-state is-hidden" id="enquiry-success" role="status" aria-live="polite"><span class="success-icon">✓</span><h3 id="enquiry-success-title">Enquiry preview ready.</h3><p id="enquiry-success-copy">Nothing was sent or stored. This is a preview of Vylerealty’s future private enquiry flow.</p><div class="preview-details is-hidden" id="enquiry-preview-summary"></div><button class="button button-light" data-close-modal>Done</button></div></div></div>
 
   <div class="modal" id="login-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="login-title"><div class="modal-backdrop" data-close-modal></div><div class="modal-panel login-panel"><button class="modal-close" data-close-modal aria-label="Close">×</button><p class="eyebrow">Welcome back</p><h2 id="login-title">Sign in to vylerealty.</h2><p class="modal-copy">Save homes and manage your enquiries.</p><label class="form-label">Email address<input type="email" placeholder="you@example.com" /></label><label class="form-label">Password<input type="password" placeholder="Your password" /></label><button class="button button-dark form-next" id="login-submit" type="button">Sign in <span>→</span></button><p class="form-security">Account creation is not connected in this visual prototype.</p></div></div>
 

@@ -15,19 +15,30 @@ try {
 }
 
 const SAVED_STORAGE_KEY = 'vylerealty.savedListings.v1';
+const SELLER_DRAFT_DB_NAME = 'vylerealty-local-drafts';
+const SELLER_DRAFT_STORE_NAME = 'seller-drafts';
+const SELLER_DRAFT_RECORD_KEY = 'active';
+const SELLER_DRAFT_FALLBACK_KEY = 'vylerealty.sellerDraft.v1';
+const SELLER_PHOTO_LIMIT = 8;
+const SELLER_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const DEFAULT_LOCATION = 'Nairobi';
 const screenIds = ['home', 'results', 'detail', 'seller'];
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-function loadSavedIds() {
+function savedIdsFromStorage(value) {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(SAVED_STORAGE_KEY) || '[]');
+    const parsed = JSON.parse(value || '[]');
     if (!Array.isArray(parsed)) return new Set();
     return new Set(parsed.filter(id => typeof id === 'string' && properties.some(property => property.id === id)));
   } catch {
     return new Set();
   }
+}
+
+function loadSavedIds() {
+  try { return savedIdsFromStorage(window.localStorage.getItem(SAVED_STORAGE_KEY)); }
+  catch { return new Set(); }
 }
 
 const state = {
@@ -47,11 +58,20 @@ const state = {
   saved: loadSavedIds(),
   savedOnly: false,
   galleryImages: [],
-  galleryIndex: 0
+  galleryIndex: 0,
+  sellerRole: 'Landlord',
+  sellerStep: 1,
+  sellerPhotos: [],
+  sellerDraftExists: false,
+  sellerDraftRevision: 0
 };
 
 let modalReturnFocus = null;
 let heroMotionQuery = null;
+let sellerDraftDbPromise = null;
+let sellerSaveChain = Promise.resolve();
+let sellerSaveTimer = null;
+let restoringSellerDraft = false;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -178,8 +198,8 @@ function resetSearchFilters(intent = state.intent, location = DEFAULT_LOCATION) 
 }
 
 function readFiltersFromForm() {
-  state.location = ($('#filter-location')?.value || '').trim() || DEFAULT_LOCATION;
-  state.type = $('#filter-type')?.value || 'Any property';
+  const location = ($('#filter-location')?.value || '').trim().slice(0, 120) || DEFAULT_LOCATION;
+  const type = $('#filter-type')?.value || 'Any property';
   const minRaw = ($('#filter-min-price')?.value || '').trim();
   const maxRaw = ($('#filter-max-price')?.value || '').trim();
   const min = minRaw === '' ? 0 : Number(minRaw);
@@ -192,6 +212,9 @@ function readFiltersFromForm() {
     toast('The maximum price should be higher than the minimum.');
     return false;
   }
+
+  state.location = location;
+  state.type = type;
   state.minPrice = min;
   state.maxPrice = max;
   state.minBeds = $('.choice.is-selected')?.dataset.beds || 'Any';
@@ -226,6 +249,14 @@ function initHeroVideo() {
   else if (typeof heroMotionQuery.addListener === 'function') heroMotionQuery.addListener(update);
 }
 
+function animateHeroTagline() {
+  const tagline = $('.hero-video-tagline');
+  if (!tagline || heroMotionQuery?.matches) return;
+  tagline.classList.remove('is-animated');
+  void tagline.offsetWidth;
+  tagline.classList.add('is-animated');
+}
+
 function listingImageList(property) {
   const supplied = Array.isArray(property.images)
     ? property.images.filter(image => image && typeof image.src === 'string' && image.src.trim())
@@ -234,7 +265,7 @@ function listingImageList(property) {
   return property.image ? [{ src: property.image, alt: property.alt || property.title }] : [];
 }
 
-function propertyCard(property, horizontal = false) {
+function propertyCard(property, horizontal = false, similarReasons = []) {
   const saved = state.saved.has(property.id);
   const image = listingImageList(property)[0];
   const src = image?.src || './assets/hero.jpg';
@@ -244,6 +275,9 @@ function propertyCard(property, horizontal = false) {
   const beds = Number(property.beds) || 0;
   const baths = Number(property.baths) || 0;
   const facts = `<span>${beds} ${beds === 1 ? 'bed' : 'beds'}</span><span>${baths} ${baths === 1 ? 'bath' : 'baths'}</span><span>${escapeHtml(property.size || '')}</span>`;
+  const similarNote = similarReasons.length
+    ? `<p class="similar-note">${similarReasons.map(escapeHtml).join(' · ')}</p>`
+    : '';
   return `<article class="property-card ${horizontal ? 'result-card' : ''}">
     <div class="property-photo-wrap">
       <img class="property-photo" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" />
@@ -252,6 +286,7 @@ function propertyCard(property, horizontal = false) {
     </div>
     <div class="property-card-copy result-card-copy">
       <p class="property-meta">${escapeHtml(property.type)} <span>·</span> ${escapeHtml(property.location)}, ${escapeHtml(property.county)}</p>
+      ${similarNote}
       <button class="property-title card-open" data-open-listing="${id}">${title}</button>
       <p class="property-facts">${facts}</p>
       <div class="property-price-row"><div class="property-price">${formatPrice(property)}</div><button class="property-arrow card-open" data-open-listing="${id}" aria-label="View ${title}">↗</button></div>
@@ -284,6 +319,27 @@ function scoreSimilar(candidate, selected) {
   return score;
 }
 
+function similarityReasons(candidate, selected) {
+  const reasons = [];
+  const sameLocation = candidate.location?.toLowerCase() === selected.location?.toLowerCase();
+  if (sameLocation) reasons.push('Same neighbourhood');
+  if (candidate.type === selected.type) reasons.push('Same property type');
+  else if ([candidate.type, selected.type].every(type => ['Apartment', 'Development'].includes(type))) reasons.push('Apartment-style living');
+  const bedroomDifference = Math.abs(Number(candidate.beds || 0) - Number(selected.beds || 0));
+  if (bedroomDifference === 0) reasons.push('Same bedroom count');
+  else if (bedroomDifference === 1) reasons.push('Similar room count');
+  const firstPrice = Number(candidate.priceValue) || 0;
+  const secondPrice = Number(selected.priceValue) || 0;
+  if (firstPrice && secondPrice) {
+    const difference = Math.abs(firstPrice - secondPrice) / Math.max(firstPrice, secondPrice);
+    if (difference <= 0.2) reasons.push('Similar price');
+    else if (difference <= 0.45) reasons.push('Nearby price range');
+  }
+  if (!reasons.length && candidate.county?.toLowerCase() === selected.county?.toLowerCase()) reasons.push('Same county');
+  if (!reasons.length) reasons.push(candidate.purpose === 'rent' ? 'Another rental' : 'Another home for sale');
+  return reasons.slice(0, 2);
+}
+
 function renderSimilarCards() {
   const grid = $('#similar-grid');
   if (!grid) return;
@@ -291,11 +347,10 @@ function renderSimilarCards() {
   if (!selected) { grid.innerHTML = ''; return; }
   const candidates = properties
     .filter(property => property.id !== selected.id && property.purpose === selected.purpose)
-    .map(property => ({ property, score: scoreSimilar(property, selected) }))
+    .map(property => ({ property, score: scoreSimilar(property, selected), reasons: similarityReasons(property, selected) }))
     .sort((a, b) => b.score - a.score || Math.abs((a.property.priceValue || 0) - (selected.priceValue || 0)) - Math.abs((b.property.priceValue || 0) - (selected.priceValue || 0)))
-    .slice(0, 3)
-    .map(item => item.property);
-  grid.innerHTML = candidates.map(property => propertyCard(property)).join('');
+    .slice(0, 3);
+  grid.innerHTML = candidates.map(({ property, reasons }) => propertyCard(property, false, reasons)).join('');
   const section = grid.closest('.similar-section');
   if (section) section.classList.toggle('is-hidden', candidates.length === 0);
 }
@@ -423,7 +478,10 @@ function showScreen(screen, options = {}) {
     syncFilterControls();
     renderResults();
   }
-  if (screen === 'home') renderHomeCards();
+  if (screen === 'home') {
+    renderHomeCards();
+    animateHeroTagline();
+  }
   $$('.screen').forEach(element => element.classList.toggle('is-active', element.id === `${screen}-screen`));
   $$('.prototype-dock button').forEach(button => button.classList.toggle('is-active', button.dataset.screen === screen));
   syncHeroVideo();
@@ -458,16 +516,27 @@ function readUrlState() {
     return;
   }
   const intent = params.get('purpose') === 'rent' ? 'rent' : 'sale';
-  resetSearchFilters(intent, params.get('location') || DEFAULT_LOCATION);
-  state.type = params.get('type') || 'Any property';
-  const min = Number(params.get('min'));
-  const max = Number(params.get('max'));
-  state.minPrice = Number.isFinite(min) && min > 0 ? min : 0;
-  state.maxPrice = Number.isFinite(max) && params.has('max') ? max : Number.POSITIVE_INFINITY;
+  const location = (params.get('location') || DEFAULT_LOCATION).slice(0, 120);
+  resetSearchFilters(intent, location);
+  const supportedTypes = ['Any property', 'Apartment', 'House', 'Development'];
+  state.type = supportedTypes.includes(params.get('type')) ? params.get('type') : 'Any property';
+  const parseBound = value => {
+    if (value === null || value.trim() === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  };
+  const min = parseBound(params.get('min'));
+  const max = parseBound(params.get('max'));
+  state.minPrice = min ?? 0;
+  state.maxPrice = max ?? Number.POSITIVE_INFINITY;
+  if (state.maxPrice < state.minPrice) {
+    state.minPrice = 0;
+    state.maxPrice = Number.POSITIVE_INFINITY;
+  }
   state.minBeds = ['1', '2', '3', '4'].includes(params.get('beds')) ? params.get('beds') : 'Any';
   state.minBaths = ['1', '2', '3', '4'].includes(params.get('baths')) ? params.get('baths') : 'Any';
-  const area = Number(params.get('area'));
-  state.minArea = Number.isFinite(area) && area > 0 ? area : 0;
+  const area = parseBound(params.get('area'));
+  state.minArea = area && area > 0 ? area : 0;
   state.readySelected = params.get('ready') !== '0';
   state.offplanSelected = params.get('offplan') !== '0';
   state.sort = ['Recommended', 'Price: low to high', 'Price: high to low', 'Newest first'].includes(params.get('sort')) ? params.get('sort') : 'Recommended';
@@ -530,6 +599,22 @@ function renderDetailSave() {
   button.setAttribute('aria-label', saved ? 'Remove this home from saved homes' : 'Save this home');
 }
 
+function syncSavedButtons() {
+  $$('[data-save]').forEach(button => {
+    const property = properties.find(item => item.id === button.dataset.save);
+    if (!property) return;
+    const saved = state.saved.has(property.id);
+    button.classList.toggle('is-saved', saved);
+    button.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    button.setAttribute('aria-label', button.id === 'detail-save'
+      ? (saved ? 'Remove this home from saved homes' : 'Save this home')
+      : `${saved ? 'Remove' : 'Save'} ${property.title}`);
+    button.textContent = saved ? '♥' : '♡';
+  });
+  syncSavedNavigation();
+  if (state.savedOnly) renderResults();
+}
+
 function openListing(id, options = {}) {
   const property = properties.find(item => item.id === id);
   if (!property) {
@@ -555,14 +640,17 @@ function openListing(id, options = {}) {
   $('#detail-purpose').textContent = property.purpose === 'rent' ? 'FOR RENT' : 'FOR SALE';
   $('#detail-availability').textContent = property.availability === 'ready' ? 'Ready' : 'Off-plan';
   $('#detail-heading').textContent = property.tagline || 'A little more room to live.';
-  const highlights = Array.isArray(property.highlights) ? property.highlights.filter(Boolean).slice(0, 6) : [];
+  const highlights = Array.isArray(property.highlights)
+    ? [...new Set(property.highlights.filter(highlight => typeof highlight === 'string' && highlight.trim()).map(highlight => highlight.trim()))].slice(0, 6)
+    : [];
   $('#detail-highlights').innerHTML = highlights.map(highlight => `<span>${escapeHtml(highlight)}</span>`).join('');
+  $('#detail-highlights').closest('.highlights-block')?.classList.toggle('is-hidden', highlights.length === 0);
   $('#detail-description').textContent = property.description;
   $('#detail-description').classList.add('is-collapsed');
   state.descriptionExpanded = false;
   $('#read-more').setAttribute('aria-expanded', 'false');
   $('#read-more').innerHTML = 'Read full description <span>↓</span>';
-  $('#seller-name').textContent = property.seller;
+  $('#detail-seller-name').textContent = property.seller;
   $('#modal-property-name').textContent = `Your message about “${property.title}” is a local preview only; it will not be sent.`;
   renderGalleryImage();
   renderDetailSave();
@@ -583,6 +671,8 @@ function showModal(id) {
     $('#enquiry-form').reset();
     $('#enquiry-form').classList.remove('is-hidden');
     $('#enquiry-success').classList.add('is-hidden');
+    $('#enquiry-preview-summary').classList.add('is-hidden');
+    $('#enquiry-preview-summary').innerHTML = '';
     $('#viewing-preferences').classList.add('is-hidden');
     const localNow = new Date();
     $('#viewing-date').min = new Date(localNow.getTime() - localNow.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -612,6 +702,40 @@ function syncEnquiryFields() {
   if (submit) submit.innerHTML = viewing ? 'Preview viewing request <span>↗</span>' : 'Preview enquiry <span>↗</span>';
 }
 
+function formatViewingDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  if (!match) return 'Date to be arranged';
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day, 12);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return 'Date to be arranged';
+  return new Intl.DateTimeFormat('en-KE', { dateStyle: 'full' }).format(date);
+}
+
+function renderEnquiryPreview(viewing) {
+  const property = state.selectedListing;
+  const propertyLabel = property ? `${property.title} · ${property.location}, ${property.county}` : 'Selected Nairobi property';
+  const rows = [
+    { label: 'Property', value: propertyLabel },
+    { label: 'Request', value: viewing ? 'Arrange a viewing' : 'Ask a question' }
+  ];
+  if (viewing) {
+    const times = { '': 'Flexible', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
+    rows.push({ label: 'Preferred date', value: formatViewingDate($('#viewing-date')?.value || '') });
+    rows.push({ label: 'Preferred time', value: times[$('#viewing-time')?.value || ''] || 'Flexible' });
+  }
+  rows.push({ label: 'Name', value: $('#enquiry-name')?.value.trim() || 'Not provided' });
+  rows.push({ label: 'Contact preference', value: $('#enquiry-contact')?.value.trim() || 'Not provided' });
+  const message = $('#enquiry-message')?.value.trim();
+  if (message) rows.push({ label: 'Message', value: message });
+  const summary = $('#enquiry-preview-summary');
+  if (summary) {
+    summary.innerHTML = rows.map(row => `<p><strong>${escapeHtml(row.label)}</strong><span>${escapeHtml(row.value)}</span></p>`).join('');
+    summary.classList.remove('is-hidden');
+  }
+}
+
 function closeMenu() {
   $('.main-nav')?.classList.remove('is-open');
   $('.menu-toggle')?.setAttribute('aria-expanded', 'false');
@@ -630,6 +754,460 @@ function toast(message) {
   element.classList.add('is-visible');
   clearTimeout(window.vyleToastTimer);
   window.vyleToastTimer = setTimeout(() => element.classList.remove('is-visible'), 2800);
+}
+
+function openSellerDraftDatabase() {
+  if (!window.indexedDB) return Promise.reject(new Error('IndexedDB is not available in this browser.'));
+  if (!sellerDraftDbPromise) {
+    sellerDraftDbPromise = new Promise((resolve, reject) => {
+      const request = window.indexedDB.open(SELLER_DRAFT_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(SELLER_DRAFT_STORE_NAME)) {
+          database.createObjectStore(SELLER_DRAFT_STORE_NAME);
+        }
+      };
+      request.onsuccess = () => {
+        request.result.onversionchange = () => request.result.close();
+        resolve(request.result);
+      };
+      request.onerror = () => reject(request.error || new Error('Could not open local draft storage.'));
+      request.onblocked = () => reject(new Error('Local draft storage is blocked by another tab.'));
+    });
+  }
+  return sellerDraftDbPromise;
+}
+
+async function readSellerDraftFromDatabase() {
+  const database = await openSellerDraftDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(SELLER_DRAFT_STORE_NAME, 'readonly');
+    const request = transaction.objectStore(SELLER_DRAFT_STORE_NAME).get(SELLER_DRAFT_RECORD_KEY);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error('Could not read the local draft.'));
+    transaction.onabort = () => reject(transaction.error || new Error('Could not read the local draft.'));
+  });
+}
+
+async function writeSellerDraftToDatabase(record) {
+  const database = await openSellerDraftDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(SELLER_DRAFT_STORE_NAME, 'readwrite');
+    transaction.objectStore(SELLER_DRAFT_STORE_NAME).put(record, SELLER_DRAFT_RECORD_KEY);
+    transaction.oncomplete = () => resolve('indexeddb');
+    transaction.onerror = () => reject(transaction.error || new Error('Could not save the local draft.'));
+    transaction.onabort = () => reject(transaction.error || new Error('Could not save the local draft.'));
+  });
+}
+
+async function deleteSellerDraftFromDatabase() {
+  const database = await openSellerDraftDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(SELLER_DRAFT_STORE_NAME, 'readwrite');
+    transaction.objectStore(SELLER_DRAFT_STORE_NAME).delete(SELLER_DRAFT_RECORD_KEY);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error('Could not clear the local draft.'));
+    transaction.onabort = () => reject(transaction.error || new Error('Could not clear the local draft.'));
+  });
+}
+
+function sellerFieldValue(id) {
+  return $(`#${id}`)?.value?.trim() || '';
+}
+
+function sellerNumberValue(id) {
+  const value = sellerFieldValue(id);
+  return value === '' ? null : Number(value);
+}
+
+function sellerDraftHasContent(record = null) {
+  const draft = record || {
+    profile: {
+      name: sellerFieldValue('seller-name'),
+      phone: sellerFieldValue('seller-phone'),
+      email: sellerFieldValue('seller-email')
+    },
+    property: {
+      title: sellerFieldValue('seller-title'),
+      location: sellerFieldValue('seller-location'),
+      priceKes: sellerFieldValue('seller-price')
+    },
+    photos: state.sellerPhotos
+  };
+  return Boolean(
+    draft.profile?.name || draft.profile?.phone || draft.profile?.email ||
+    draft.property?.title || draft.property?.location || draft.property?.priceKes ||
+    draft.photos?.length
+  );
+}
+
+async function createSellerDraftRecord() {
+  return {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    currentStep: state.sellerStep,
+    role: state.sellerRole,
+    profile: {
+      name: sellerFieldValue('seller-name'),
+      phone: sellerFieldValue('seller-phone'),
+      email: sellerFieldValue('seller-email'),
+      publicName: sellerFieldValue('public-name'),
+      demoAcknowledged: $('#seller-demo-ack')?.checked || false
+    },
+    property: {
+      title: sellerFieldValue('seller-title'),
+      purpose: $('#seller-purpose')?.value || 'sale',
+      type: $('#seller-type')?.value || 'Apartment',
+      county: sellerFieldValue('seller-county'),
+      location: sellerFieldValue('seller-location'),
+      priceKes: sellerNumberValue('seller-price'),
+      beds: sellerNumberValue('seller-beds'),
+      baths: sellerNumberValue('seller-baths'),
+      areaSqm: sellerNumberValue('seller-area'),
+      availability: $('#seller-availability')?.value || 'ready',
+      description: sellerFieldValue('seller-description')
+    },
+    photos: await Promise.all(state.sellerPhotos.map(async ({ file }) => ({
+      name: file.name,
+      type: file.type,
+      lastModified: file.lastModified,
+      data: await file.arrayBuffer()
+    })))
+  };
+}
+
+async function persistSellerDraft(record) {
+  try {
+    const storage = await writeSellerDraftToDatabase(record);
+    try { window.localStorage.removeItem(SELLER_DRAFT_FALLBACK_KEY); } catch { /* IndexedDB remains the source of truth. */ }
+    return storage;
+  } catch (databaseError) {
+    try {
+      const textOnlyRecord = { ...record, photos: [], photosWereSelected: record.photos.length > 0 };
+      window.localStorage.setItem(SELLER_DRAFT_FALLBACK_KEY, JSON.stringify(textOnlyRecord));
+      return 'localstorage';
+    } catch {
+      throw databaseError;
+    }
+  }
+}
+
+async function loadSellerDraft() {
+  let databaseRecord = null;
+  let fallbackRecord = null;
+  try {
+    const record = await readSellerDraftFromDatabase();
+    if (record?.version === 1) databaseRecord = record;
+  } catch { /* Try text-only local storage below. */ }
+  try {
+    const record = JSON.parse(window.localStorage.getItem(SELLER_DRAFT_FALLBACK_KEY) || 'null');
+    if (record?.version === 1) fallbackRecord = record;
+  } catch { /* Browser storage is optional. */ }
+  const databaseTimestamp = Date.parse(databaseRecord?.updatedAt || '') || 0;
+  const fallbackTimestamp = Date.parse(fallbackRecord?.updatedAt || '') || 0;
+  if (fallbackRecord && fallbackTimestamp > databaseTimestamp) return { record: fallbackRecord, storage: 'localstorage' };
+  if (databaseRecord) return { record: databaseRecord, storage: 'indexeddb' };
+  if (fallbackRecord) return { record: fallbackRecord, storage: 'localstorage' };
+  return null;
+}
+
+function setSellerDraftStatus(message, kind = 'info') {
+  const status = $('#seller-draft-status');
+  if (status) {
+    status.textContent = message;
+    status.dataset.state = kind;
+  }
+  const clearButton = $('#clear-seller-draft');
+  if (clearButton) clearButton.hidden = !state.sellerDraftExists;
+}
+
+function formatSellerSavedAt(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-KE', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+function updateSellerPriceLabel() {
+  const label = $('#seller-price-label');
+  if (label) label.textContent = $('#seller-purpose')?.value === 'rent' ? 'Monthly rent (KES)' : 'Asking price (KES)';
+}
+
+function setSellerRole(role, shouldSave = true) {
+  const supportedRoles = ['Landlord', 'Agent', 'Developer'];
+  state.sellerRole = supportedRoles.includes(role) ? role : 'Landlord';
+  $$('.role-option').forEach(button => {
+    const selected = button.dataset.sellerRole === state.sellerRole;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+  if (shouldSave) scheduleSellerDraftSave();
+}
+
+function showSellerStep(step, { focus = true, shouldSave = true } = {}) {
+  const nextStep = Math.max(1, Math.min(3, Number(step) || 1));
+  state.sellerStep = nextStep;
+  $$('.seller-step').forEach((section, index) => section.classList.toggle('is-hidden', index + 1 !== nextStep));
+  $$('.seller-step-number').forEach((marker, index) => {
+    const markerStep = index + 1;
+    marker.classList.toggle('step-active', markerStep === nextStep);
+    marker.classList.toggle('step-complete', markerStep < nextStep);
+    if (markerStep === nextStep) marker.setAttribute('aria-current', 'step');
+    else marker.removeAttribute('aria-current');
+  });
+  if (nextStep === 3) renderSellerReview();
+  if (focus) $(`#seller-step-${nextStep} h2`)?.focus({ preventScroll: true });
+  if (shouldSave) scheduleSellerDraftSave();
+}
+
+function formatSellerPhotoSize(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function renderSellerPhotos() {
+  const list = $('#seller-photo-list');
+  if (!list) return;
+  if (!state.sellerPhotos.length) {
+    list.innerHTML = '<p class="seller-photo-empty">No photos selected yet. You can add them later.</p>';
+    renderSellerReview();
+    return;
+  }
+  list.innerHTML = state.sellerPhotos.map(({ file, url }, index) => `
+    <article class="seller-photo-item">
+      <img src="${escapeHtml(url)}" alt="Preview of ${escapeHtml(file.name)}" />
+      <span class="seller-photo-file"><strong>${escapeHtml(file.name)}</strong><small>${formatSellerPhotoSize(file.size)}</small></span>
+      <button type="button" data-remove-seller-photo="${index}" aria-label="Remove ${escapeHtml(file.name)}">×</button>
+    </article>`).join('');
+  renderSellerReview();
+}
+
+function renderSellerReview() {
+  const profileName = sellerFieldValue('public-name') || sellerFieldValue('seller-name') || 'Seller name not added';
+  const phone = sellerFieldValue('seller-phone');
+  const email = sellerFieldValue('seller-email');
+  const profileNameNode = $('#seller-review-name');
+  const profileContactNode = $('#seller-review-contact');
+  if (profileNameNode) profileNameNode.textContent = `${profileName} · ${state.sellerRole}`;
+  if (profileContactNode) profileContactNode.textContent = [phone, email].filter(Boolean).join(' · ') || 'Contact details not added';
+
+  const title = sellerFieldValue('seller-title') || 'Your property title';
+  const purpose = $('#seller-purpose')?.value === 'rent' ? 'For rent' : 'For sale';
+  const type = $('#seller-type')?.value || 'Apartment';
+  const county = sellerFieldValue('seller-county') || 'Nairobi';
+  const location = sellerFieldValue('seller-location') || 'Neighbourhood not added';
+  const priceValue = sellerNumberValue('seller-price');
+  const price = Number.isFinite(priceValue) && priceValue > 0
+    ? `${formatKes(priceValue)}${purpose === 'For rent' ? ' / month' : ''}`
+    : 'Price not added';
+  const beds = sellerNumberValue('seller-beds');
+  const baths = sellerNumberValue('seller-baths');
+  const area = sellerNumberValue('seller-area');
+  const availability = $('#seller-availability')?.value === 'offplan' ? 'Off-plan / ongoing' : 'Ready to move in';
+  const facts = [
+    beds === null ? 'Bedrooms not added' : beds === 0 ? 'Studio' : `${beds} ${beds === 1 ? 'bedroom' : 'bedrooms'}`,
+    baths === null ? 'Bathrooms not added' : `${baths} ${baths === 1 ? 'bathroom' : 'bathrooms'}`,
+    Number.isFinite(area) && area > 0 ? `${new Intl.NumberFormat('en-KE', { maximumFractionDigits: 1 }).format(area)} m²` : 'Floor area not added',
+    availability
+  ];
+  const setText = (id, value) => { const node = $(`#${id}`); if (node) node.textContent = value; };
+  setText('seller-review-type', `${type} · ${purpose}`);
+  setText('seller-review-title', title);
+  setText('seller-review-location', `${location}, ${county}`);
+  setText('seller-review-price', price);
+  setText('seller-review-description', sellerFieldValue('seller-description') || 'No description added yet.');
+  const factsNode = $('#seller-review-facts');
+  if (factsNode) factsNode.innerHTML = facts.map(fact => `<span>${escapeHtml(fact)}</span>`).join('');
+
+  const photosNode = $('#seller-review-photos');
+  if (photosNode) {
+    photosNode.innerHTML = state.sellerPhotos.length
+      ? state.sellerPhotos.map(({ file, url }) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(file.name)}" />`).join('')
+      : '<div class="seller-review-photo-empty">Property photos will appear here</div>';
+  }
+}
+
+function setDraftField(id, value) {
+  const field = $(`#${id}`);
+  if (!field) return;
+  if (field.type === 'checkbox') field.checked = Boolean(value);
+  else field.value = value === null || value === undefined ? '' : String(value);
+}
+
+async function restoreSellerDraft() {
+  restoringSellerDraft = true;
+  try {
+    const loaded = await loadSellerDraft();
+    if (!loaded) {
+      setSellerDraftStatus('Drafts save only in this browser; nothing is sent or published.', 'info');
+      return;
+    }
+    const { record, storage } = loaded;
+    const profile = record.profile || {};
+    const property = record.property || {};
+    state.sellerDraftExists = true;
+    state.sellerRole = ['Landlord', 'Agent', 'Developer'].includes(record.role) ? record.role : 'Landlord';
+    setDraftField('seller-name', profile.name);
+    setDraftField('seller-phone', profile.phone);
+    setDraftField('seller-email', profile.email);
+    setDraftField('public-name', profile.publicName);
+    setDraftField('seller-demo-ack', profile.demoAcknowledged);
+    setDraftField('seller-title', property.title);
+    setDraftField('seller-purpose', property.purpose === 'rent' ? 'rent' : 'sale');
+    setDraftField('seller-type', property.type || 'Apartment');
+    setDraftField('seller-county', property.county || 'Nairobi');
+    setDraftField('seller-location', property.location);
+    setDraftField('seller-price', property.priceKes);
+    setDraftField('seller-beds', property.beds ?? 2);
+    setDraftField('seller-baths', property.baths ?? 1);
+    setDraftField('seller-area', property.areaSqm);
+    setDraftField('seller-availability', property.availability === 'offplan' ? 'offplan' : 'ready');
+    setDraftField('seller-description', property.description);
+    state.sellerStep = [1, 2, 3].includes(Number(record.currentStep)) ? Number(record.currentStep) : 1;
+    state.sellerPhotos = [];
+    if (storage === 'indexeddb' && typeof File !== 'undefined' && Array.isArray(record.photos)) {
+      state.sellerPhotos = record.photos.map(photo => {
+        const data = photo?.data ?? photo?.blob;
+        const objectType = Object.prototype.toString.call(data);
+        const isBlob = objectType === '[object Blob]' && typeof data.slice === 'function';
+        const isBinary = objectType === '[object ArrayBuffer]' || ArrayBuffer.isView(data) || isBlob;
+        if (!isBinary) return null;
+        const file = new File([data], photo.name || 'property-photo', {
+          type: photo.type || (isBlob ? data.type : '') || 'image/jpeg',
+          lastModified: Number(photo.lastModified) || Date.now()
+        });
+        return { file, url: URL.createObjectURL(file) };
+      }).filter(Boolean).slice(0, SELLER_PHOTO_LIMIT);
+    }
+    setSellerRole(state.sellerRole, false);
+    updateSellerPriceLabel();
+    renderSellerPhotos();
+    showSellerStep(state.sellerStep, { focus: false, shouldSave: false });
+    const savedAt = formatSellerSavedAt(record.updatedAt);
+    const photoCount = state.sellerPhotos.length;
+    const storageNote = storage === 'localstorage' && record.photosWereSelected
+      ? ' · photos need to be selected again'
+      : '';
+    setSellerDraftStatus(`Draft restored on this device${savedAt ? ` · ${savedAt}` : ''}${photoCount ? ` · ${photoCount} ${photoCount === 1 ? 'photo' : 'photos'}` : ''}${storageNote}.`, 'saved');
+  } catch (error) {
+    console.warn('Could not restore the local seller draft.', error);
+    setSellerDraftStatus('Could not restore the saved draft. You can still start a new listing.', 'error');
+  } finally {
+    restoringSellerDraft = false;
+  }
+}
+
+function scheduleSellerDraftSave() {
+  if (restoringSellerDraft) return;
+  state.sellerDraftRevision += 1;
+  clearTimeout(sellerSaveTimer);
+  if (!sellerDraftHasContent() && !state.sellerDraftExists) {
+    setSellerDraftStatus('Drafts save only in this browser; nothing is sent or published.', 'info');
+    return;
+  }
+  setSellerDraftStatus('Unsaved changes · saving on this device…', 'pending');
+  if (state.sellerStep === 3) renderSellerReview();
+  const revision = state.sellerDraftRevision;
+  sellerSaveTimer = setTimeout(() => { void saveSellerDraft({ revision }); }, 550);
+}
+
+async function saveSellerDraft({ announce = false, exit = false, revision = null } = {}) {
+  clearTimeout(sellerSaveTimer);
+  sellerSaveTimer = null;
+  if (!sellerDraftHasContent() && !state.sellerDraftExists) {
+    setSellerDraftStatus('Add some details before saving a draft.', 'info');
+    if (announce) toast('Add a few details to start your draft.');
+    return false;
+  }
+  const saveRevision = revision === null ? ++state.sellerDraftRevision : revision;
+  const pendingSave = sellerSaveChain.then(async () => {
+    const record = await createSellerDraftRecord();
+    const storage = await persistSellerDraft(record);
+    return { record, storage };
+  });
+  sellerSaveChain = pendingSave.then(() => undefined, () => undefined);
+  try {
+    const { record, storage } = await pendingSave;
+    state.sellerDraftExists = true;
+    const clearButton = $('#clear-seller-draft');
+    if (clearButton) clearButton.hidden = false;
+    if (saveRevision === state.sellerDraftRevision) {
+      const photoCount = record.photos.length;
+      const photoNote = photoCount ? ` · ${photoCount} ${photoCount === 1 ? 'photo' : 'photos'}` : '';
+      const fallbackNote = storage === 'localstorage' && photoCount ? ' · photos only last for this session' : '';
+      setSellerDraftStatus(`Draft saved on this device${photoNote}${fallbackNote}.`, storage === 'localstorage' && photoCount ? 'warning' : 'saved');
+    }
+    if (announce) {
+      toast(storage === 'localstorage' && record.photos.length
+        ? 'Draft details saved. Photos will need to be selected again next time.'
+        : 'Draft saved on this device.');
+    }
+    if (exit && saveRevision === state.sellerDraftRevision) showScreen('home');
+    return true;
+  } catch (error) {
+    console.error('Could not save the local seller draft.', error);
+    if (saveRevision === state.sellerDraftRevision) setSellerDraftStatus('Draft could not be saved. Keep this page open and try again.', 'error');
+    if (announce) toast('This browser could not save the draft. Keep this page open and try again.');
+    return false;
+  }
+}
+
+function validateSellerStep(step) {
+  const section = $(`#seller-step-${step}`);
+  if (!section) return false;
+  if (step === 1) {
+    const phone = $('#seller-phone');
+    const digits = phone.value.replace(/\D/g, '');
+    phone.setCustomValidity(phone.value.trim() && (digits.length < 9 || digits.length > 15)
+      ? 'Enter a phone number with 9 to 15 digits.'
+      : '');
+  }
+  const invalid = $$('input, select, textarea', section).find(field => !field.checkValidity());
+  if (invalid) {
+    invalid.reportValidity();
+    invalid.focus();
+    return false;
+  }
+  return true;
+}
+
+function revokeSellerPhotoPreviews() {
+  state.sellerPhotos.forEach(photo => URL.revokeObjectURL(photo.url));
+}
+
+async function clearSellerDraft() {
+  if (state.sellerDraftExists && !window.confirm('Clear the saved profile, listing details and photos from this browser?')) return;
+  clearTimeout(sellerSaveTimer);
+  sellerSaveTimer = null;
+  await sellerSaveChain.catch(() => {});
+  let removed = false;
+  try { await deleteSellerDraftFromDatabase(); removed = true; } catch { /* Try the text-only fallback below. */ }
+  try { window.localStorage.removeItem(SELLER_DRAFT_FALLBACK_KEY); removed = true; } catch { /* Storage may be unavailable. */ }
+  revokeSellerPhotoPreviews();
+  state.sellerPhotos = [];
+  state.sellerDraftExists = false;
+  state.sellerDraftRevision += 1;
+  state.sellerRole = 'Landlord';
+  state.sellerStep = 1;
+  [
+    'seller-name', 'seller-phone', 'seller-email', 'public-name', 'seller-title',
+    'seller-location', 'seller-price', 'seller-area', 'seller-description'
+  ].forEach(id => setDraftField(id, ''));
+  setDraftField('seller-demo-ack', false);
+  setDraftField('seller-purpose', 'sale');
+  setDraftField('seller-type', 'Apartment');
+  setDraftField('seller-county', 'Nairobi');
+  setDraftField('seller-beds', 2);
+  setDraftField('seller-baths', 1);
+  setDraftField('seller-availability', 'ready');
+  const photoInput = $('#seller-photos');
+  if (photoInput) photoInput.value = '';
+  setSellerRole('Landlord', false);
+  updateSellerPriceLabel();
+  renderSellerPhotos();
+  showSellerStep(1, { focus: false, shouldSave: false });
+  setSellerDraftStatus('Draft cleared from this browser. Nothing was submitted.', removed ? 'info' : 'warning');
+  toast(removed ? 'Local draft cleared.' : 'The form was reset, but browser storage could not be confirmed as cleared.');
 }
 
 function setBudgetFromHome(value) {
@@ -677,9 +1255,16 @@ resetSearchFilters('sale', DEFAULT_LOCATION);
 renderResults();
 initHeroVideo();
 syncSavedNavigation();
+updateSellerPriceLabel();
+await restoreSellerDraft();
 readUrlState();
 
 window.addEventListener('popstate', readUrlState);
+window.addEventListener('storage', event => {
+  if (event.key !== SAVED_STORAGE_KEY && event.key !== null) return;
+  state.saved = event.key === null ? new Set() : savedIdsFromStorage(event.newValue);
+  syncSavedButtons();
+});
 
 document.addEventListener('click', event => {
   const intentNav = event.target.closest('[data-intent-nav]');
@@ -698,14 +1283,7 @@ document.addEventListener('click', event => {
     if (!properties.some(property => property.id === id)) return;
     if (state.saved.has(id)) state.saved.delete(id); else state.saved.add(id);
     persistSaved();
-    $$(`[data-save="${CSS.escape(id)}"]`).forEach(button => {
-      const saved = state.saved.has(id);
-      button.classList.toggle('is-saved', saved);
-      button.setAttribute('aria-pressed', saved ? 'true' : 'false');
-      button.setAttribute('aria-label', `${saved ? 'Remove' : 'Save'} ${properties.find(property => property.id === id)?.title || 'home'}`);
-      button.textContent = saved ? '♥' : '♡';
-    });
-    if (state.savedOnly) renderResults();
+    syncSavedButtons();
     toast(state.saved.has(id) ? 'Saved on this device.' : 'Removed from saved homes.');
     return;
   }
@@ -813,35 +1391,84 @@ $('#enquiry-kind').addEventListener('change', syncEnquiryFields);
 $('#enquiry-form').addEventListener('submit', event => {
   event.preventDefault();
   const viewing = $('#enquiry-kind').value === 'viewing';
+  const propertyTitle = state.selectedListing?.title || 'this property';
   $('#enquiry-form').classList.add('is-hidden');
   $('#enquiry-success-title').textContent = viewing ? 'Viewing request preview ready.' : 'Enquiry preview ready.';
-  $('#enquiry-success-copy').textContent = 'Nothing was sent or stored. This is a preview of Vylerealty’s future private enquiry flow.';
+  $('#enquiry-success-copy').textContent = viewing
+    ? `A viewing request for “${propertyTitle}” is ready to review. Nothing was sent or saved.`
+    : `Your question about “${propertyTitle}” is ready to review. Nothing was sent or saved.`;
+  renderEnquiryPreview(viewing);
   $('#enquiry-success').classList.remove('is-hidden');
   $('#enquiry-success button')?.focus();
 });
 
 $('#seller-next').addEventListener('click', () => {
-  $('#seller-step-one').classList.add('is-hidden');
-  $('#seller-step-two').classList.remove('is-hidden');
-  const active = $('.form-progress .step-active');
-  if (active) { active.classList.remove('step-active'); active.nextElementSibling?.nextElementSibling?.classList.add('step-active'); }
+  if (validateSellerStep(1)) showSellerStep(2);
 });
 
-$('#seller-back').addEventListener('click', () => {
-  $('#seller-step-two').classList.add('is-hidden');
-  $('#seller-step-one').classList.remove('is-hidden');
-  $$('.form-progress span').forEach((span, index) => span.classList.toggle('step-active', index === 0));
+$('#seller-back').addEventListener('click', () => showSellerStep(1));
+$('#seller-details-next').addEventListener('click', () => {
+  if (!validateSellerStep(2)) return;
+  renderSellerReview();
+  showSellerStep(3);
 });
+$('#seller-review-back').addEventListener('click', () => showSellerStep(2));
 
-$$('.role-option').forEach(button => button.addEventListener('click', () => {
-  $$('.role-option').forEach(item => {
-    const selected = item === button;
-    item.classList.toggle('is-selected', selected);
-    item.setAttribute('aria-pressed', selected ? 'true' : 'false');
-  });
+$$('.role-option').forEach(button => button.addEventListener('click', () => setSellerRole(button.dataset.sellerRole)));
+$$('[data-save-seller-draft]').forEach(button => button.addEventListener('click', () => {
+  void saveSellerDraft({ announce: true, exit: true });
 }));
+$$('[data-edit-seller-step]').forEach(button => button.addEventListener('click', () => {
+  showSellerStep(Number(button.dataset.editSellerStep));
+}));
+$('#clear-seller-draft').addEventListener('click', () => { void clearSellerDraft(); });
+$('#seller-submit').addEventListener('click', () => { void saveSellerDraft({ announce: true, exit: true }); });
+$('#seller-phone').addEventListener('input', event => event.currentTarget.setCustomValidity(''));
+$('#seller-purpose').addEventListener('change', updateSellerPriceLabel);
 
-$('#seller-submit').addEventListener('click', () => { toast('Prototype only — no draft was stored.'); showScreen('home'); });
+$$('#seller-screen input:not([type="file"]), #seller-screen select, #seller-screen textarea').forEach(field => {
+  field.addEventListener('input', scheduleSellerDraftSave);
+  field.addEventListener('change', scheduleSellerDraftSave);
+});
+
+$('#seller-photos').addEventListener('change', event => {
+  const input = event.currentTarget;
+  const selectedFiles = [...(input.files || [])];
+  const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+  const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'webp']);
+  const skipped = [];
+  let added = 0;
+
+  selectedFiles.forEach(file => {
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+    const validImage = allowedMimeTypes.has(file.type.toLowerCase()) || (!file.type && allowedExtensions.has(extension));
+    if (!validImage) { skipped.push(`${file.name}: use a JPG, PNG or WebP image`); return; }
+    if (file.size <= 0 || file.size > SELLER_PHOTO_MAX_BYTES) { skipped.push(`${file.name}: each photo must be 5 MB or smaller`); return; }
+    if (state.sellerPhotos.some(photo => photo.file.name === file.name && photo.file.size === file.size && photo.file.lastModified === file.lastModified)) {
+      skipped.push(`${file.name}: already added`);
+      return;
+    }
+    if (state.sellerPhotos.length >= SELLER_PHOTO_LIMIT) { skipped.push('You can add up to 8 photos'); return; }
+    state.sellerPhotos.push({ file, url: URL.createObjectURL(file) });
+    added += 1;
+  });
+
+  input.value = '';
+  renderSellerPhotos();
+  if (added || skipped.length) scheduleSellerDraftSave();
+  if (skipped.length) toast(skipped.length === 1 ? skipped[0] : `${added} added · ${skipped.length} skipped. ${skipped[0]}`);
+});
+
+$('#seller-photo-list').addEventListener('click', event => {
+  const removeButton = event.target.closest('[data-remove-seller-photo]');
+  if (!removeButton) return;
+  const index = Number(removeButton.dataset.removeSellerPhoto);
+  if (!Number.isInteger(index) || index < 0 || index >= state.sellerPhotos.length) return;
+  const [removed] = state.sellerPhotos.splice(index, 1);
+  URL.revokeObjectURL(removed.url);
+  renderSellerPhotos();
+  scheduleSellerDraftSave();
+});
 $('#login-submit').addEventListener('click', () => {
   closeModal($('#login-modal'));
   toast('Sign-in is not connected; no account was created.');
