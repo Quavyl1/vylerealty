@@ -428,8 +428,8 @@ function renderResults() {
   renderActiveFilterChips();
   if (!filtered.length) {
     const empty = state.savedOnly
-      ? `<div class="empty-state"><span class="empty-mark">♡</span><h2>Your shortlist is waiting.</h2><p>Save a home to keep it here. Your saved list stays in this browser for the Nairobi pilot.</p><button class="button button-light" id="empty-browse">Explore homes</button></div>`
-      : `<div class="empty-state"><span class="empty-mark">⌖</span><h2>No homes found for ${escapeHtml(displayLocation)}.</h2><p>Try widening the location, price or room filters. This is a small, illustrative Nairobi pilot set.</p><button class="button button-light" id="empty-clear">Clear filters</button></div>`;
+      ? `<div class="empty-state"><span class="empty-mark">♡</span><h2>Your shortlist is waiting.</h2><p>Save a home to keep it here. Your list stays in this browser.</p><button class="button button-light" id="empty-browse">Explore homes</button></div>`
+      : `<div class="empty-state"><span class="empty-mark">⌖</span><h2>No homes found for ${escapeHtml(displayLocation)}.</h2><p>Try widening the location, price or room filters.</p><button class="button button-light" id="empty-clear">Clear filters</button></div>`;
     $('#results-grid').innerHTML = empty;
   } else {
     $('#results-grid').innerHTML = filtered.map(property => propertyCard(property, true)).join('');
@@ -483,7 +483,6 @@ function showScreen(screen, options = {}) {
     animateHeroTagline();
   }
   $$('.screen').forEach(element => element.classList.toggle('is-active', element.id === `${screen}-screen`));
-  $$('.prototype-dock button').forEach(button => button.classList.toggle('is-active', button.dataset.screen === screen));
   syncHeroVideo();
   if (screen === 'detail' && state.selectedListing) {
     setMeta(`${state.selectedListing.title} | vylerealty`, `${state.selectedListing.location}, Nairobi. ${state.selectedListing.description.slice(0, 130)}`);
@@ -656,7 +655,7 @@ function openListing(id, options = {}) {
   renderDetailSave();
   const whatsapp = $('#whatsapp-button');
   if (whatsapp) {
-    const message = `A place to explore: ${property.title} in ${property.location}. See this Vylerealty Nairobi pilot preview: ${listingUrl(property)}`;
+    const message = `A place to explore: ${property.title} in ${property.location}. See this Vylerealty property: ${listingUrl(property)}`;
     whatsapp.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
   }
   renderSimilarCards();
