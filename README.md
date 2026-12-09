@@ -79,7 +79,7 @@ The first database migration is staged in `supabase/migrations/`. It defines sel
 - **Results:** buy/rent search with price, type, neighbourhood, bedrooms, bathrooms, floor area, readiness and sorting filters; active filters can be removed individually.
 - **Shareable discovery:** search criteria and property details are encoded in the URL so a link can reopen the same sample view.
 - **Insights:** a searchable journal of area guides, buying advice and rental guidance, with article pages, related reads and shareable article URLs.
-- **Saved homes:** favourites persist in this browser and stay in sync across open tabs; the header links to them with a heart icon and count badge. No account or cross-device sync is connected.
+- **Saved homes:** favourites persist in this browser and stay in sync across open tabs; the header links to them beside the listing CTA with a heart icon, count badge and reduced-motion-aware heartbeat when a home is saved. No account or cross-device sync is connected.
 - **Property detail:** a gallery-ready layout, listing-specific highlights, context-aware similar homes with match cues, share actions and question/viewing previews that summarize the selected property, contact preference and requested date/time.
 - **Seller intake:** a three-step profile, property-details and review flow with field validation, photo selection and a listing preview. Draft text and photos autosave locally in this browser (IndexedDB when available, text-only localStorage fallback); nothing is uploaded, submitted or published.
 - **Dialogs:** sign-in and private-enquiry demonstrations.
