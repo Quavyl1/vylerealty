@@ -1557,7 +1557,7 @@ document.addEventListener('click', event => {
     const id = target.dataset.target;
     if (id === 'insights') {
       showScreen('insights');
-    } else if (id === 'how-it-works') {
+    } else if (id === 'how-it-works' || id === 'about') {
       showScreen('home');
       setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 90);
     }
