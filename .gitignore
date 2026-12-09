@@ -1,0 +1,9 @@
+# Local tooling
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Never commit local credentials or deployment-specific environment files
+.env
+.env.*
+!.env.example
