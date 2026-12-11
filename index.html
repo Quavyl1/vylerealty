@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <a class="brand" href="#home" data-screen="home" aria-label="vylerealty home">
       <img src="./assets/vylerealty-logo.svg" alt="vylerealty" />
@@ -30,7 +31,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <!-- HOME -->
     <section id="home-screen" class="screen is-active" aria-label="Home">
       <div class="hero hero-fullbleed">
@@ -160,6 +161,79 @@
           <div><p class="eyebrow">Your next move</p><h2 id="about-next-title">Start with the option that fits.</h2></div>
           <div class="about-next-actions"><button class="button button-dark" data-intent-nav="sale">Buy a home <span>↗</span></button><button class="button button-light" data-intent-nav="rent">Find a rental <span>↗</span></button></div>
         </section>
+      </div>
+    </section>
+
+    <!-- CONTACT AND SUPPORT -->
+    <section id="contact-screen" class="screen" aria-label="Contact Vylerealty">
+      <div class="page-wrap help-page contact-page">
+        <div class="breadcrumbs"><button data-screen="home">Home</button><span>/</span><span>Contact</span></div>
+        <header class="help-hero">
+          <p class="eyebrow">Contact and support</p>
+          <h1>Get to the right<br /><em>next step.</em></h1>
+          <p>Choose the path that matches your question. Direct support is not available here, and enquiry messages are not delivered.</p>
+        </header>
+        <div class="contact-route-grid">
+          <article class="contact-route-card"><span>01</span><p class="eyebrow">Looking for a home?</p><h2>Explore a property</h2><p>Browse the sample homes, open a listing, and prepare an enquiry preview. No message is sent to a seller.</p><div class="contact-route-actions"><button class="button button-dark" data-intent-nav="sale">Buy a home <span>↗</span></button><button class="underlined-link" data-intent-nav="rent">Find a rental <span>↗</span></button></div></article>
+          <article class="contact-route-card"><span>02</span><p class="eyebrow">Have a property?</p><h2>Prepare a listing draft</h2><p>Organize your property details and review a draft on this device. It is not uploaded, submitted or published.</p><button class="button button-light" data-screen="seller">Start a listing <span>↗</span></button></article>
+          <article class="contact-route-card"><span>03</span><p class="eyebrow">Need help using the site?</p><h2>Find a quick answer</h2><p>Learn how the search, saved homes, enquiries and listing draft behave in this prototype.</p><button class="underlined-link" data-screen="faq">Browse FAQs <span>↗</span></button></article>
+        </div>
+        <aside class="contact-channel-note" aria-labelledby="contact-channel-title"><span class="contact-note-icon" aria-hidden="true">i</span><div><p class="eyebrow">Direct contact</p><h2 id="contact-channel-title">A verified email or phone number is not configured yet.</h2><p>Direct support is not available in this prototype. Use the self-service paths above; enquiry previews and seller drafts stay in this browser and are not delivered to the Vylerealty team.</p><button class="underlined-link" data-screen="data">See what this prototype stores <span>↗</span></button></div></aside>
+      </div>
+    </section>
+
+    <!-- FREQUENTLY ASKED QUESTIONS -->
+    <section id="faq-screen" class="screen" aria-label="Frequently asked questions">
+      <div class="page-wrap help-page faq-page">
+        <div class="breadcrumbs"><button data-screen="home">Home</button><span>/</span><span>FAQs</span></div>
+        <header class="help-hero">
+          <p class="eyebrow">A few useful answers</p>
+          <h1>Good questions<br /><em>make clearer moves.</em></h1>
+          <p>What to expect when you browse, save a home, prepare an enquiry or start a listing.</p>
+        </header>
+        <div class="faq-layout">
+          <div class="faq-list">
+            <section class="faq-group" aria-labelledby="faq-homes-title"><h2 id="faq-homes-title">Homes and search</h2>
+              <details class="faq-item"><summary>Are these live properties and current prices?</summary><p>No. Listings, prices and images are illustrative sample content for this prototype. They should not be treated as offers, availability or verified property information.</p></details>
+              <details class="faq-item"><summary>How do I narrow a search?</summary><p>Start with Buy or Rent, then use the location, property type, budget, room, area and readiness filters. The area converter can help compare square feet and square metres; it does not change the search by itself.</p></details>
+              <details class="faq-item"><summary>Can I save homes and come back later?</summary><p>Yes. Saved homes are stored locally in this browser and are not connected to an account or synced across devices. You can remove a home from the Saved homes view.</p></details>
+              <details class="faq-item"><summary>Should I rely on a listing before making a decision?</summary><p>No. Independently verify the property, seller, price, availability, ownership documents and payment instructions before committing or sending money.</p></details>
+            </section>
+            <section class="faq-group" aria-labelledby="faq-enquiries-title"><h2 id="faq-enquiries-title">Enquiries and contact</h2>
+              <details class="faq-item"><summary>Will my enquiry reach the seller?</summary><p>No. The form creates an on-screen preview only. It does not send or save your contact details, and no seller is notified.</p></details>
+              <details class="faq-item"><summary>How can I contact the Vylerealty team?</summary><p>A verified email address or phone number has not been configured for this prototype. The Contact page lists the self-service routes available now; direct support and message delivery need to be connected later.</p></details>
+            </section>
+            <section class="faq-group" aria-labelledby="faq-listing-title"><h2 id="faq-listing-title">Listing a property</h2>
+              <details class="faq-item"><summary>Does “Start a listing” publish my property?</summary><p>No. It opens a three-step local draft. The profile, property details and selected photos stay in this browser; nothing is uploaded, submitted, reviewed or published.</p></details>
+              <details class="faq-item"><summary>Can I clear a saved listing draft?</summary><p>Yes. Open the listing flow and use “Start a new draft” to clear the saved profile, property details and photos from this browser.</p></details>
+            </section>
+            <section class="faq-group" aria-labelledby="faq-data-title"><h2 id="faq-data-title">Accounts and data</h2>
+              <details class="faq-item"><summary>Can I sign in or sync my shortlist?</summary><p>Not yet. Sign-in and cross-device sync are not connected, so saved homes stay in this browser.</p></details>
+              <details class="faq-item"><summary>What information does this prototype keep locally?</summary><p>Saved home IDs and seller draft details are kept in browser storage. Seller photos are stored locally when IndexedDB is available. See the Prototype &amp; data page for details and limitations.</p></details>
+            </section>
+          </div>
+          <aside class="faq-sidebar"><p class="eyebrow">Still deciding?</p><h2>Explore at your own pace.</h2><p>Browse sample homes or read practical neighbourhood and renting guides.</p><button class="button button-dark" data-intent-nav="sale">Explore homes <span>↗</span></button><button class="underlined-link" data-screen="insights">Read Insights <span>↗</span></button></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROTOTYPE DATA NOTICE -->
+    <section id="data-screen" class="screen" aria-label="Prototype and data information">
+      <div class="page-wrap help-page data-page">
+        <div class="breadcrumbs"><button data-screen="home">Home</button><span>/</span><span>Prototype &amp; data</span></div>
+        <header class="help-hero">
+          <p class="eyebrow">A transparent prototype</p>
+          <h1>What happens to<br /><em>your information?</em></h1>
+          <p>This page describes the current browser prototype. It is not a complete or legally reviewed privacy policy.</p>
+        </header>
+        <div class="data-notice-grid">
+          <article><span class="data-notice-number">01</span><h2>Saved homes</h2><p>Saved listing IDs are kept in this browser’s local storage. There is no account, server sync or cross-device access.</p></article>
+          <article><span class="data-notice-number">02</span><h2>Seller drafts</h2><p>Profile and property details are saved locally. The app uses IndexedDB where available, with a text-only local-storage fallback.</p></article>
+          <article><span class="data-notice-number">03</span><h2>Selected photos</h2><p>Photos stay in this browser and are saved with the draft when IndexedDB is available. With the text-only fallback, select photos again after reopening.</p></article>
+          <article><span class="data-notice-number">04</span><h2>Enquiry previews</h2><p>Enquiry details are displayed for review in the page only. They are not sent to a seller or saved by this prototype.</p></article>
+        </div>
+        <aside class="data-caution"><span class="contact-note-icon" aria-hidden="true">!</span><div><p class="eyebrow">Before using the demo</p><h2>Avoid entering real or sensitive contact information.</h2><p>Seller details remain on the device you use. Clear a seller draft before sharing that device. This prototype notice is not a substitute for the approved privacy, terms and data-retention policies needed before collecting real customer information.</p></div></aside>
+        <div class="data-page-actions"><button class="button button-light" data-screen="faq">Read FAQs</button><button class="button button-dark" data-screen="contact">Contact options <span>↗</span></button></div>
       </div>
     </section>
 
@@ -376,7 +450,8 @@
       <div class="footer-brand"><img src="./assets/vylerealty-logo.svg" alt="vylerealty" /><p>Thoughtful property discovery for Nairobi living.</p><span class="footer-location"><span aria-hidden="true">⌖</span> Nairobi, Kenya</span></div>
       <nav class="footer-column" aria-label="Explore properties"><h3>Explore</h3><button data-intent-nav="sale">Buy a home</button><button data-intent-nav="rent">Find a rental</button><button data-screen="results" data-intent="sale" data-type="Development">New builds</button><button data-screen="results" data-saved="true">Saved homes</button></nav>
       <nav class="footer-column" aria-label="Discover vylerealty"><h3>Discover</h3><button data-screen="about">About us</button><button data-screen="insights">Insights journal</button></nav>
-      <section class="footer-contact" aria-labelledby="footer-contact-title"><p class="eyebrow">Contact</p><h3 id="footer-contact-title">Have a question about a home?</h3><p>Open a listing to prepare a private enquiry. You can review the message here; this site does not send it.</p><button class="footer-contact-link" data-intent-nav="sale">Browse homes <span>↗</span></button><small>Live contact and message delivery are not connected.</small></section>
+      <nav class="footer-column footer-help" aria-label="Help and information"><h3>Help</h3><button data-screen="contact">Contact options</button><button data-screen="faq">Frequently asked questions</button><button data-screen="data">Prototype &amp; data</button></nav>
+      <section class="footer-contact" aria-labelledby="footer-contact-title"><p class="eyebrow">Contact</p><h3 id="footer-contact-title">Need help with your next step?</h3><p>Find the available routes for home questions, seller drafts and using the site. Direct support is not connected yet.</p><button class="footer-contact-link" data-screen="contact">Contact options <span>↗</span></button><small>No verified public email or phone is configured.</small></section>
     </div>
     <div class="footer-bottom"><div class="page-wrap footer-bottom-inner"><span>© 2026 vylerealty</span><span>Local insight for your next move.</span><button data-screen="home">Back to top ↑</button></div></div>
   </footer>
