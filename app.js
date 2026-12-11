@@ -1625,10 +1625,27 @@ $('#home-search').addEventListener('submit', event => {
   showScreen('results', { intent: state.intent, location, type: state.type, savedOnly: false });
 });
 
+$('#toggle-filters')?.addEventListener('click', event => {
+  const panel = $('.filters-panel');
+  if (!panel) return;
+  const expanded = panel.classList.toggle('is-expanded');
+  event.currentTarget.setAttribute('aria-expanded', String(expanded));
+});
+
 $('#apply-filters').addEventListener('click', () => {
   if (!readFiltersFromForm()) return;
   renderResults();
   writeUrl('results');
+  if (window.matchMedia?.('(max-width: 760px)').matches) {
+    $('.filters-panel')?.classList.remove('is-expanded');
+    const filterToggle = $('#toggle-filters');
+    filterToggle?.setAttribute('aria-expanded', 'false');
+    filterToggle?.focus({ preventScroll: true });
+    const resultsStart = $('.results-count-row');
+    if (typeof resultsStart?.scrollIntoView === 'function') {
+      resultsStart.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 });
 
 $('#clear-filters').addEventListener('click', () => {

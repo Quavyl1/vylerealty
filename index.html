@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7f6f2" />
   <meta name="description" content="vylerealty — thoughtfully presented homes and rentals in Nairobi." />
   <title>vylerealty — Find a place to belong</title>
-  <link rel="stylesheet" href="./styles.css?v=nav-actions-2" />
+  <link rel="stylesheet" href="./styles.css?v=page-polish-1" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -291,24 +291,30 @@
         <div class="results-title-row"><div><p class="eyebrow">Considered homes, in the right places</p><h1 id="results-title">Homes for sale in Nairobi</h1><p class="muted-copy" id="results-subtitle">A thoughtful selection, from neighbourhood homes to new developments.</p></div><div class="results-sort"><label for="sort-select">Sort by</label><select id="sort-select"><option>Recommended</option><option>Price: low to high</option><option>Price: high to low</option><option>Newest first</option></select></div></div>
         <div class="results-layout">
           <aside class="filters-panel">
-            <div class="filter-heading"><h2>Refine your search</h2><button id="clear-filters">Clear</button></div>
-            <div class="filter-group"><label for="filter-location">Location</label><div class="input-with-icon"><span>⌖</span><input id="filter-location" value="Nairobi" /></div></div>
-            <div class="filter-group"><label for="filter-type">Property type</label><select id="filter-type"><option>Any property</option><option>Apartment</option><option>House</option><option>Development</option></select></div>
-            <div class="filter-group"><label for="filter-min-price">Price range</label><div class="price-range-fields"><label><span>Min · KES</span><input id="filter-min-price" type="number" min="0" step="50000" inputmode="numeric" placeholder="Any" /></label><label><span>Max · KES</span><input id="filter-max-price" type="number" min="0" step="50000" inputmode="numeric" placeholder="No limit" /></label></div><p class="filter-hint" id="price-hint">Monthly for rent · total for sale</p></div>
-            <div class="filter-group"><label id="bedrooms-label">Bedrooms</label><div class="choice-row" id="bed-choices" role="group" aria-labelledby="bedrooms-label"><button type="button" class="choice is-selected" data-beds="Any" aria-pressed="true">Any</button><button type="button" class="choice" data-beds="1" aria-pressed="false">1+</button><button type="button" class="choice" data-beds="2" aria-pressed="false">2+</button><button type="button" class="choice" data-beds="3" aria-pressed="false">3+</button><button type="button" class="choice" data-beds="4" aria-pressed="false">4+</button></div></div>
-            <div class="filter-group"><label for="filter-baths">Bathrooms</label><select id="filter-baths"><option value="Any">Any number</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></div>
-            <div class="filter-group"><label for="filter-min-area">Minimum floor area</label><select id="filter-min-area"><option value="0">Any size</option><option value="50">50 m²+</option><option value="75">75 m²+</option><option value="100">100 m²+</option><option value="150">150 m²+</option><option value="200">200 m²+</option></select></div>
-            <div class="filter-group area-converter">
-              <p class="area-converter-title" id="area-converter-title">Area converter</p>
-              <div class="area-converter-fields">
-                <label for="area-sqft"><span class="area-unit-label">Square feet <strong>ft²</strong></span><input id="area-sqft" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1000" aria-describedby="area-converter-note" /></label>
-                <span class="area-converter-arrow" aria-hidden="true">↔</span>
-                <label for="area-sqm"><span class="area-unit-label">Square metres <strong>m²</strong></span><input id="area-sqm" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 100" aria-describedby="area-converter-note" /></label>
-              </div>
-              <p class="filter-hint" id="area-converter-note" aria-live="polite">Enter either value to convert. 1 m² ≈ 10.76 ft².</p>
+            <div class="filter-heading">
+              <h2>Refine your search</h2>
+              <button class="filter-mobile-toggle" id="toggle-filters" type="button" aria-expanded="false" aria-controls="filter-controls"><span>Refine your search</span><span class="filter-toggle-icon" aria-hidden="true">+</span></button>
+              <button id="clear-filters">Clear</button>
             </div>
-            <div class="filter-group filter-last"><label>Readiness</label><div class="check-list"><label><input id="ready-filter" type="checkbox" checked /> Ready to move in</label><label><input id="offplan-filter" type="checkbox" checked /> Off-plan / ongoing</label></div></div>
-            <button class="button button-dark filter-apply" id="apply-filters">Show properties <span>↗</span></button>
+            <div class="filter-controls" id="filter-controls">
+              <div class="filter-group"><label for="filter-location">Location</label><div class="input-with-icon"><span>⌖</span><input id="filter-location" value="Nairobi" /></div></div>
+              <div class="filter-group"><label for="filter-type">Property type</label><select id="filter-type"><option>Any property</option><option>Apartment</option><option>House</option><option>Development</option></select></div>
+              <div class="filter-group"><label for="filter-min-price">Price range</label><div class="price-range-fields"><label><span>Min · KES</span><input id="filter-min-price" type="number" min="0" step="50000" inputmode="numeric" placeholder="Any" /></label><label><span>Max · KES</span><input id="filter-max-price" type="number" min="0" step="50000" inputmode="numeric" placeholder="No limit" /></label></div><p class="filter-hint" id="price-hint">Monthly for rent · total for sale</p></div>
+              <div class="filter-group"><label id="bedrooms-label">Bedrooms</label><div class="choice-row" id="bed-choices" role="group" aria-labelledby="bedrooms-label"><button type="button" class="choice is-selected" data-beds="Any" aria-pressed="true">Any</button><button type="button" class="choice" data-beds="1" aria-pressed="false">1+</button><button type="button" class="choice" data-beds="2" aria-pressed="false">2+</button><button type="button" class="choice" data-beds="3" aria-pressed="false">3+</button><button type="button" class="choice" data-beds="4" aria-pressed="false">4+</button></div></div>
+              <div class="filter-group"><label for="filter-baths">Bathrooms</label><select id="filter-baths"><option value="Any">Any number</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></div>
+              <div class="filter-group"><label for="filter-min-area">Minimum floor area</label><select id="filter-min-area"><option value="0">Any size</option><option value="50">50 m²+</option><option value="75">75 m²+</option><option value="100">100 m²+</option><option value="150">150 m²+</option><option value="200">200 m²+</option></select></div>
+              <div class="filter-group area-converter">
+                <p class="area-converter-title" id="area-converter-title">Area converter</p>
+                <div class="area-converter-fields">
+                  <label for="area-sqft"><span class="area-unit-label">Square feet <strong>ft²</strong></span><input id="area-sqft" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1000" aria-describedby="area-converter-note" /></label>
+                  <span class="area-converter-arrow" aria-hidden="true">↔</span>
+                  <label for="area-sqm"><span class="area-unit-label">Square metres <strong>m²</strong></span><input id="area-sqm" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 100" aria-describedby="area-converter-note" /></label>
+                </div>
+                <p class="filter-hint" id="area-converter-note" aria-live="polite">Enter either value to convert. 1 m² ≈ 10.76 ft².</p>
+              </div>
+              <div class="filter-group filter-last"><label>Readiness</label><div class="check-list"><label><input id="ready-filter" type="checkbox" checked /> Ready to move in</label><label><input id="offplan-filter" type="checkbox" checked /> Off-plan / ongoing</label></div></div>
+              <button class="button button-dark filter-apply" id="apply-filters">Show properties <span>↗</span></button>
+            </div>
           </aside>
           <div class="results-content"><div class="results-count-row"><p><strong id="result-count">3</strong> <span id="result-count-label">homes to explore</span></p><button class="map-link" id="share-search" type="button">Share this search <span>↗</span></button></div><div class="active-filter-chips" id="active-filter-chips" aria-label="Active search filters" aria-live="polite"></div><div class="results-list" id="results-grid"></div></div>
         </div>
