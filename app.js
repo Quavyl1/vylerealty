@@ -24,7 +24,7 @@ const SELLER_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const DEFAULT_LOCATION = 'Nairobi';
 const SQUARE_FEET_PER_SQUARE_METRE = 10.763910416709722;
 const DEFAULT_AREA_CONVERTER_NOTE = 'Enter either value to convert. 1 m² ≈ 10.76 ft².';
-const screenIds = ['home', 'results', 'detail', 'seller', 'about', 'insights', 'article'];
+const screenIds = ['home', 'results', 'detail', 'seller', 'about', 'contact', 'faq', 'data', 'insights', 'article'];
 const insightArticles = [
   {
     id: 'finding-your-rhythm-in-westlands',
@@ -646,6 +646,8 @@ function writeUrl(screen, replace = false) {
     url.searchParams.set('view', 'insights');
   } else if (screen === 'about') {
     url.searchParams.set('view', 'about');
+  } else if (screen === 'contact' || screen === 'faq' || screen === 'data') {
+    url.searchParams.set('view', screen);
   } else if (screen === 'results') {
     url.searchParams.set('view', state.savedOnly ? 'saved' : 'results');
     if (!state.savedOnly) {
@@ -715,6 +717,12 @@ function showScreen(screen, options = {}) {
     setMeta('Start a listing | vylerealty', 'Prepare a private property listing draft for Nairobi. Drafts and photos stay in this browser and are not submitted or published.');
   } else if (screen === 'about') {
     setMeta('About Vylerealty | Nairobi property discovery', 'Learn about Vylerealty’s Nairobi-first approach to thoughtful property discovery, local context and a clearer home search.');
+  } else if (screen === 'contact') {
+    setMeta('Contact Vylerealty | Help with your next move', 'Find the available property, seller and support routes in the Vylerealty frontend prototype. Direct contact channels are not connected yet.');
+  } else if (screen === 'faq') {
+    setMeta('FAQs | Vylerealty', 'Answers about sample listings, saved homes, enquiry previews, seller drafts and data use in the Vylerealty prototype.');
+  } else if (screen === 'data') {
+    setMeta('Prototype & data | Vylerealty', 'Understand what this Vylerealty browser prototype stores locally and what it does not send or publish.');
   } else if (screen === 'insights') {
     setMeta('Insights | vylerealty', 'Neighbourhood notes, buying questions and practical rental advice for your next move.');
   } else if (screen === 'article' && currentArticle) {
@@ -750,6 +758,10 @@ function readUrlState() {
   }
   if (params.get('view') === 'about') {
     showScreen('about', { writeUrl: false, scroll: false });
+    return;
+  }
+  if (['contact', 'faq', 'data'].includes(params.get('view'))) {
+    showScreen(params.get('view'), { writeUrl: false, scroll: false });
     return;
   }
   if (params.get('view') === 'seller') {

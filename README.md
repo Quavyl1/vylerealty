@@ -2,7 +2,7 @@
 
 ## About the project
 
-Vylerealty is a Nairobi-first residential property discovery concept. This frontend prototype shows how buyers and renters can browse sample homes, refine a search, review property details and contact a listing. It also includes a guided listing-start flow for landlords, agents and developers.
+Vylerealty is a Nairobi-first residential property discovery concept. This frontend prototype shows how buyers and renters can browse sample homes, refine a search, review property details and prepare an enquiry preview. It also includes a guided local listing-draft flow for landlords, agents and developers.
 
 The responsive frontend lives at the repository root and can be published directly as a static site with GitHub Pages. Listings and prices are illustrative; the prototype has no connected backend, user accounts or live inventory. There is no build step, package dependency or API key.
 
@@ -10,7 +10,7 @@ The responsive frontend lives at the repository root and can be published direct
 
 ```text
 .
-├── index.html                  # Home, About, discovery, details, journal and seller screens
+├── index.html                  # Home, About, Contact, FAQs, data notice, discovery, details, journal and seller screens
 ├── styles.css                  # Responsive design system and page styling
 ├── app.js                      # Frontend interactions and JSON data loader
 ├── data/
@@ -76,9 +76,11 @@ The first database migration is staged in `supabase/migrations/`. It defines sel
 ## Prototype scope
 
 - **Home:** full-bleed, subtle looping hero video, neighbourhood discovery and a focused search.
-- **About and footer:** a dedicated, shareable About page and responsive footer with property discovery, saved homes, seller, journal and enquiry navigation. Seller entry points use one consistent “Start a listing” action; there is no separate, duplicate “List with us” page.
+- **About and footer:** a dedicated, shareable About page and responsive footer with property discovery, saved homes, seller, journal and Help navigation. Seller entry points use one consistent “Start a listing” action; there is no separate, duplicate “List with us” page.
+- **Contact and FAQs:** self-service routes for property questions, seller drafts and common questions. No support email or phone is invented; direct contact is not connected yet.
+- **Prototype & data:** an informational notice explains local saved-home and seller-draft storage, enquiry behavior and prototype limitations. It is not a legally reviewed privacy policy.
 - **Results:** buy/rent search with price, type, neighbourhood, bedrooms, bathrooms, floor area, readiness and sorting filters; includes a live sq ft/m² converter beside the floor-area filter.
-- **Shareable discovery:** search criteria and property details are encoded in the URL so a link can reopen the same sample view.
+- **Shareable routes:** search criteria, property details, articles and utility pages can be reopened by URL. About, Contact, FAQs and Prototype & data use `?view=about`, `?view=contact`, `?view=faq` and `?view=data`.
 - **Insights:** a searchable journal of area guides, buying advice and rental guidance, with article pages, related reads and shareable article URLs.
 - **Saved homes:** favourites persist in this browser and stay in sync across open tabs; the header links to them beside the listing CTA with a heart icon, count badge and reduced-motion-aware heartbeat when a home is saved. No account or cross-device sync is connected.
 - **Property detail:** a gallery-ready layout, listing-specific highlights, context-aware similar homes with match cues, share actions and question/viewing previews that summarize the selected property, contact preference and requested date/time.
