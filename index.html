@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f7f6f2" />
+  <meta name="theme-color" content="#f6f4f0" />
   <meta name="description" content="vylerealty — thoughtfully presented homes and rentals in Nairobi." />
   <title>vylerealty — Find a place to belong</title>
-  <link rel="stylesheet" href="./styles.css?v=page-polish-1" />
+  <link rel="stylesheet" href="./styles.css?v=health-inspired-1" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -80,12 +80,37 @@
 
       <section class="neighbourhood-section" aria-labelledby="neighbourhood-title">
         <div class="page-wrap neighbourhood-inner">
-          <div><p class="eyebrow">Find your corner of the city</p><h2 id="neighbourhood-title">Nairobi, by neighbourhood.</h2><p class="muted-copy">A good home begins with the right setting. Explore some of the areas we know well.</p></div>
-          <div class="neighbourhood-list">
-            <button data-screen="results" data-location="Westlands">Westlands <span>→</span></button>
-            <button data-screen="results" data-location="Kilimani">Kilimani <span>→</span></button>
-            <button data-screen="results" data-location="Karen">Karen <span>→</span></button>
-            <button data-screen="results" data-location="Lavington">Lavington <span>→</span></button>
+          <figure class="neighbourhood-feature">
+            <img id="neighbourhood-feature-image" src="./assets/hero.jpg" alt="Bright apartment living room with leafy views" />
+            <span class="neighbourhood-feature-label">Illustrative sample home</span>
+            <span class="neighbourhood-feature-index" id="neighbourhood-feature-index">01 / 04</span>
+            <figcaption class="neighbourhood-feature-caption" aria-live="polite">
+              <p class="eyebrow">A place to begin · <span id="neighbourhood-feature-location">Westlands</span></p>
+              <h3 id="neighbourhood-feature-title">Garden-view apartment in Westlands</h3>
+              <p class="neighbourhood-feature-price"><strong id="neighbourhood-feature-price">KES 185,000</strong> <span id="neighbourhood-feature-suffix">per month</span></p>
+            </figcaption>
+            <div class="neighbourhood-feature-facts" id="neighbourhood-feature-facts" role="group" aria-label="Sample property details">
+              <span id="neighbourhood-feature-beds">2 beds</span><span id="neighbourhood-feature-baths">2 baths</span><span id="neighbourhood-feature-size">118 m²</span>
+            </div>
+          </figure>
+          <div class="neighbourhood-copy">
+            <p class="eyebrow">Find your corner of the city</p>
+            <h2 id="neighbourhood-title">Nairobi, by neighbourhood.</h2>
+            <p class="muted-copy">A good home begins with the right setting. Explore some of the areas we know well.</p>
+            <div class="neighbourhood-list" role="group" aria-label="Explore Nairobi neighbourhoods">
+              <button class="is-active" type="button" data-screen="results" data-location="Westlands" data-preview-image="./assets/hero.jpg" data-preview-alt="Bright apartment living room with leafy views" data-preview-title="Garden-view apartment in Westlands" data-preview-price="KES 185,000" data-preview-suffix="per month" data-preview-beds="2 beds" data-preview-baths="2 baths" data-preview-size="118 m²" data-preview-index="01">
+                <span class="neighbourhood-link-copy"><strong>Westlands</strong><small>Browse sample homes</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button type="button" data-screen="results" data-location="Kilimani" data-preview-image="./assets/apartment.jpg" data-preview-alt="Contemporary mid-rise apartment building" data-preview-title="A considered apartment in Kilimani" data-preview-price="KES 13,800,000" data-preview-suffix="from · off-plan" data-preview-beds="2 beds" data-preview-baths="2 baths" data-preview-size="104 m²" data-preview-index="02">
+                <span class="neighbourhood-link-copy"><strong>Kilimani</strong><small>Browse sample homes</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button type="button" data-screen="results" data-location="Karen" data-preview-image="./assets/house.jpg" data-preview-alt="Contemporary home set in a leafy garden" data-preview-title="A quiet family home in Karen" data-preview-price="KES 48,000,000" data-preview-suffix="asking price" data-preview-beds="4 beds" data-preview-baths="3 baths" data-preview-size="280 m²" data-preview-index="03">
+                <span class="neighbourhood-link-copy"><strong>Karen</strong><small>Browse sample homes</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button type="button" data-screen="results" data-location="Lavington" data-preview-image="./assets/hero.jpg" data-preview-alt="Warm, uncluttered apartment interior" data-preview-title="A spacious home in Lavington" data-preview-price="KES 320,000" data-preview-suffix="per month" data-preview-beds="3 beds" data-preview-baths="2 baths" data-preview-size="170 m²" data-preview-index="04">
+                <span class="neighbourhood-link-copy"><strong>Lavington</strong><small>Browse sample homes</small></span><span aria-hidden="true">→</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>

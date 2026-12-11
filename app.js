@@ -434,6 +434,51 @@ function renderHomeCards() {
   syncSavedNavigation();
 }
 
+function updateNeighbourhoodPreview(button) {
+  const image = $('#neighbourhood-feature-image');
+  if (!image || !button?.dataset.previewImage) return;
+  const list = $('.neighbourhood-list');
+  const selectedLocation = button.querySelector('strong')?.textContent.trim() || button.dataset.location;
+  const preview = {
+    image: button.dataset.previewImage,
+    alt: button.dataset.previewAlt || `${selectedLocation} home preview`,
+    title: button.dataset.previewTitle || `${selectedLocation} home`,
+    price: button.dataset.previewPrice || '',
+    suffix: button.dataset.previewSuffix || '',
+    beds: button.dataset.previewBeds || '',
+    baths: button.dataset.previewBaths || '',
+    size: button.dataset.previewSize || '',
+    index: button.dataset.previewIndex || '01'
+  };
+  image.alt = preview.alt;
+  if (image.getAttribute('src') !== preview.image) {
+    image.src = preview.image;
+    if (typeof image.animate === 'function' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      image.animate(
+        [{ opacity: .68, transform: 'scale(1.02)' }, { opacity: 1, transform: 'scale(1)' }],
+        { duration: 320, easing: 'ease-out' }
+      );
+    }
+  }
+  const values = [
+    ['#neighbourhood-feature-location', selectedLocation],
+    ['#neighbourhood-feature-title', preview.title],
+    ['#neighbourhood-feature-price', preview.price],
+    ['#neighbourhood-feature-suffix', preview.suffix],
+    ['#neighbourhood-feature-beds', preview.beds],
+    ['#neighbourhood-feature-baths', preview.baths],
+    ['#neighbourhood-feature-size', preview.size],
+    ['#neighbourhood-feature-index', `${preview.index} / 04`]
+  ];
+  values.forEach(([selector, value]) => {
+    const element = $(selector);
+    if (element) element.textContent = value;
+  });
+  list?.querySelectorAll('[data-preview-image]').forEach(item => {
+    item.classList.toggle('is-active', item === button);
+  });
+}
+
 function insightCard(article) {
   return `<article class="insight-card">
     <button type="button" class="insight-card-button" data-open-article="${escapeHtml(article.id)}" aria-label="Read ${escapeHtml(article.title)}">
@@ -1520,6 +1565,14 @@ await restoreSellerDraft();
 readUrlState();
 
 window.addEventListener('popstate', readUrlState);
+$('.neighbourhood-list')?.addEventListener('pointerover', event => {
+  const button = event.target.closest('[data-preview-image]');
+  if (button) updateNeighbourhoodPreview(button);
+});
+$('.neighbourhood-list')?.addEventListener('focusin', event => {
+  const button = event.target.closest('[data-preview-image]');
+  if (button) updateNeighbourhoodPreview(button);
+});
 window.addEventListener('storage', event => {
   if (event.key !== SAVED_STORAGE_KEY && event.key !== null) return;
   const previousSaved = state.saved;
