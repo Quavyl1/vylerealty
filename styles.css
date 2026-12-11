@@ -513,3 +513,9 @@
   .site-header .menu-toggle{width:44px;height:44px;font-size:17px}
   .site-header .main-nav{top:67px}
 }
+
+/* Run the home photograph beneath the floating capsule and fill the opening viewport. */
+#home-screen .hero-fullbleed{--header-overlap:74px;margin-top:calc(-1 * var(--header-overlap));min-height:100vh;min-height:100svh;padding-top:calc(64px + var(--header-overlap))}
+@media(max-width:760px){
+  #home-screen .hero-fullbleed{--header-overlap:80px;min-height:100vh;min-height:100svh;padding-top:calc(46px + var(--header-overlap))}
+}
